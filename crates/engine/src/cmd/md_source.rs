@@ -12,6 +12,9 @@
 //! the document, the view shows it and Save writes it, unchanged. An edit in the formatted view
 //! makes the document something only writing it out again can say.
 
+pub mod block_edit;
+pub mod blocks;
+
 use std::cell::RefCell;
 use std::sync::Arc;
 
