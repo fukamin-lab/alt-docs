@@ -535,6 +535,12 @@ fn convert(a: ConvertArgs, io: &mut Io) -> Result<()> {
         s.run("file.exportPng", &json!({"path": o, "page": 1, "markup": a.markup, "strict": a.strict}))
     } else {
         let mut params = json!({"path": o, "markup": a.markup, "strict": a.strict});
+        if let Some(reason) = wordcraft_engine::cmd::file::markdown_loss(&s.doc, &a.output) {
+            if !a.confirm_markdown_loss {
+                return Err(CliError::Failed(format!("{reason} 新しい保存先と --confirm-markdown-loss を指定してください。")));
+            }
+            params["confirmMarkdownLoss"] = json!(true);
+        }
         if let Some(f) = a.format {
             params["format"] = json!(f.name());
         }

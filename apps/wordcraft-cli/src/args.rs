@@ -151,6 +151,9 @@ pub(crate) struct ConvertArgs {
     /// Write locked radio labels in a Word copy when editable radio groups cannot be preserved.
     #[arg(long)]
     pub(crate) flatten_radio_controls: bool,
+    /// Confirm loss of rich content when writing a new Markdown copy.
+    #[arg(long)]
+    pub(crate) confirm_markdown_loss: bool,
     /// The kind of .xml file to write
     #[arg(long, value_enum, value_name = "KIND")]
     pub(crate) format: Option<XmlFormat>,

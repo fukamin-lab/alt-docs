@@ -34,6 +34,7 @@ use wordcraft_engine::cmd::md_source::{
 
 #[derive(Default)]
 pub(crate) struct View {
+    pub(crate) export: Option<(u64, u64, serde_json::Value, String)>,
     document: Option<u64>,
     blocks: bool,
     index: Option<(u64, Index)>,
@@ -60,6 +61,51 @@ impl View {
         self.pending = true;
         self.notice = format!("{action}を保留中です。反映または破棄した後、もう一度操作してください。");
         true
+    }
+}
+
+pub(crate) fn confirm_export(app: &mut WordApp, ui: &mut Ui) {
+    let Some((id, rev, mut params, reason)) = app.markdown_view.export.take() else { return };
+    if app.session.document_id() != id {
+        app.markdown_view.export = Some((id, rev, params, reason));
+        return;
+    }
+    if app.session.rev() != rev {
+        return;
+    }
+    let answer = egui::Modal::new(egui::Id::unique("markdown-export-confirm")).show(ui.ctx(), |ui| {
+        ui.set_max_width(450.);
+        ui.heading("Markdown のコピーを保存");
+        ui.label(&reason);
+        ui.label("原本を残し、新しいファイルに書き出します。");
+        ui.label(params["path"].as_str().unwrap_or_default());
+        ui.horizontal(|ui| {
+            if ui.button("中止").clicked() {
+                Some(false)
+            } else if ui.button("別名で書き出す").clicked() {
+                Some(true)
+            } else {
+                None
+            }
+        })
+        .inner
+    });
+    match answer.inner {
+        Some(true) => {
+            params["copy"] = true.into();
+            params["confirmMarkdownLoss"] = true.into();
+            let result = app.run("file.save", params);
+            match result {
+                Ok(_) => {
+                    app.ui.backstage = false;
+                    app.status("Markdown のコピーを保存しました。");
+                }
+                Err(e) => app.status(e),
+            }
+        }
+        Some(false) => {}
+        None if !answer.should_close() => app.markdown_view.export = Some((id, rev, params, reason)),
+        None => {}
     }
 }
 

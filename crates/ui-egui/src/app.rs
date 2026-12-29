@@ -509,6 +509,7 @@ impl WordApp {
         let regions = self.paint_window(ui);
         if !moved(self) {
             self.show_overlays(ui, &ctx, &regions);
+            crate::md_source::confirm_export(self, ui);
         }
         // Last in the pass: the Escape that nothing in the window took.
         if !moved(self) {

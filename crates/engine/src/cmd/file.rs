@@ -424,6 +424,13 @@ fn save(s: &mut Session, v: &Value) -> CmdResult {
         }
     };
     check_strict_output(p::bool(v, "strict").unwrap_or(false), &path.to_string_lossy())?;
+    let lossy_md = markdown_loss(&s.doc, &path).filter(|_| super::md_source::text_to_save(s, &path, p::bool(v, "markup").unwrap_or(false)).is_none());
+    if let Some(reason) = &lossy_md {
+        crate::file_access::check_write(&path.to_string_lossy()).map_err(CmdError::Params)?;
+        if p::bool(v, "confirmMarkdownLoss") != Some(true) || path.exists() || s.path.as_deref() == Some(path.as_path()) {
+            return Err(CmdError::Params(format!("{reason} 新しい名前を指定し、変換を明示的に承認してください。")));
+        }
+    }
     let radio_warning = radio_export_warning(&s.doc, &path.to_string_lossy(), v).map_err(CmdError::Params)?;
     if radio_warning.is_some() {
         crate::file_access::check_write(&path.to_string_lossy()).map_err(CmdError::Params)?;
@@ -513,8 +520,8 @@ fn save(s: &mut Session, v: &Value) -> CmdResult {
     // A Markdown file saved as another one loses nothing its own save wouldn't: it moves there.
     let own_file = s.path.as_deref() == Some(path.as_path());
     let markdown_to_markdown = super::md_source::is_markdown_file(&path) && s.path.as_deref().is_some_and(super::md_source::is_markdown_file);
-    let saves_document =
-        own_file || markdown_to_markdown || ["docx", "docm", "dotx", "dotm", "odt", "ott", "fodt", "rtf", "json", "xml"].contains(&ext.as_str());
+    let saves_document = lossy_md.is_none()
+        && (own_file || markdown_to_markdown || ["docx", "docm", "dotx", "dotm", "odt", "ott", "fodt", "rtf", "json", "xml"].contains(&ext.as_str()));
     #[cfg(not(target_arch = "wasm32"))]
     let recovery_root = s.recovery_root().map(std::path::Path::to_path_buf);
     #[cfg(not(target_arch = "wasm32"))]
@@ -527,6 +534,9 @@ fn save(s: &mut Session, v: &Value) -> CmdResult {
     let recovery_events_before = crate::io::recovery_record_events();
     #[cfg(not(target_arch = "wasm32"))]
     let written = match &exact {
+        _ if lossy_md.is_some() => crate::io::save_bytes_opts(&path.to_string_lossy(), doc, &opts)
+            .and_then(|bytes| String::from_utf8(bytes).map_err(|e| e.to_string()))
+            .and_then(|text| crate::io::save_new_markdown(&path, &text)),
         Some(text) if fresh_markdown => crate::io::save_new_markdown(&path, text),
         None if fresh_markdown => Err("Markdown 原文を確認できないため保存を中止しました。".into()),
         Some(text) => crate::io::save_text_path_checked_for_document(&path, text, unchanged, target),
@@ -554,11 +564,14 @@ fn save(s: &mut Session, v: &Value) -> CmdResult {
         }
         None => crate::io::save_path_checked_for_document(&path, doc, password, &opts, unchanged, allow_in_place),
     };
-    if written.is_err() || as_copy {
+    if written.is_err() || as_copy || lossy_md.is_some() {
         (s.doc.settings.zoom, s.doc.core.last_modified_by, s.doc.core.created, s.doc.core.modified, s.doc.core.revision) = before_stamp;
     }
     let stamp = written.map_err(CmdError::Failed)?;
     let mut result = json!({"saved": true, "path": path.to_string_lossy(), "encrypted": encrypted});
+    if let Some(reason) = lossy_md {
+        result["warning"] = json!(reason);
+    }
     if let Some(warning) = radio_warning {
         result["warning"] = json!(warning);
     }
@@ -1074,6 +1087,35 @@ fn layout_summary(s: &mut Session, _: &Value) -> CmdResult {
         .collect();
     let caret = l.caret_on(&s.sel.focus, s.page_hint).map(|c| json!({"page": c.page, "x": c.x, "y": c.top, "h": c.height}));
     Ok(json!({"pages": pages, "caret": caret, "ms": l.ms}))
+}
+
+/// Explain concrete losses before exporting a rich document to Markdown.
+pub fn markdown_loss(doc: &wordcraft_doc::Document, path: &std::path::Path) -> Option<String> {
+    use wordcraft_doc::{Block, PartKind, props::VMerge};
+    if !super::md_source::is_markdown_file(path) {
+        return None;
+    }
+    fn merged(block: &Block) -> bool {
+        let Block::Table(t) = block else { return false };
+        t.rows.iter().flat_map(|row| &row.cells).any(|c| c.span() > 1 || c.props.vmerge != VMerge::None || c.blocks.iter().any(|b| merged(b)))
+    }
+    let mut losses = Vec::new();
+    if !doc.revisions.is_empty() {
+        losses.push("変更履歴");
+    }
+    if !doc.comments.is_empty() {
+        losses.push("コメント");
+    }
+    if doc.body.iter().any(|b| merged(b)) {
+        losses.push("結合セル");
+    }
+    if !doc.media.is_empty() {
+        losses.push("画像・メディア");
+    }
+    if doc.parts.values().any(|p| matches!(p.kind, PartKind::Header | PartKind::Footer)) {
+        losses.push("ヘッダー・フッター");
+    }
+    (!losses.is_empty()).then(|| format!("Markdown では{}が失われる可能性があります。", losses.join("、")))
 }
 
 #[cfg(all(test, not(target_arch = "wasm32")))]

@@ -60,6 +60,15 @@ impl WordApp {
         {
             return Err("編集中のブロックを反映または破棄してください。".into());
         }
+        if matches!(id, "file.save" | "file.saveAs")
+            && !self.browser_saves()
+            && params.get("confirmMarkdownLoss").and_then(Value::as_bool) != Some(true)
+            && let Some(path) = params.get("path").and_then(Value::as_str)
+            && let Some(reason) = wordcraft_engine::cmd::file::markdown_loss(&self.session.doc, std::path::Path::new(path))
+        {
+            self.markdown_view.export = Some((self.session.document_id(), self.session.rev(), params.clone(), reason));
+            return Ok(json!({"saved":false,"pending":"markdownExport"}));
+        }
         if id == "file.close"
             && let Some(result) = self.raise_closing()
         {
