@@ -8,7 +8,7 @@ use craft::ui::layout_components::{Row, Stack};
 use craft::ui::menu::MenuItem;
 use craft::ui::pickers::Select;
 
-use super::common::{labelled, menu_button};
+use super::common::labelled;
 use super::{Ui, WordApp, json};
 
 /// The View tab's Views, Immersive, Page Movement, Show, Zoom, Dark Mode, Window, Macros and Templates
@@ -122,15 +122,6 @@ pub(super) fn view(row: &mut RibbonRow<'_>, app: &mut WordApp) {
             .icon(IconId::new("darkMode"))
             .arrangement(Arrangement::Stacked)
             .show(ui);
-        let face = Button::new(tl!("Interface\nTheme").to_string()).icon(IconId::new("interfaceTheme")).arrangement(Arrangement::Stacked);
-        menu_button(ui, face, tl!("Interface Theme").to_string(), None, |ui, _| {
-            for a in crate::theme::Appearance::ALL {
-                MenuItem::command(CommandRef::with_params("view.interfaceTheme", json!({"value": a.code()})))
-                    .label(tl!(a.label()).to_string())
-                    .radio_mark(app.ui.theme == a)
-                    .show(ui);
-            }
-        });
     });
     row.group(RibbonGroup::new("view.window", tl!("Window").to_string(), IconId::new("wordcraft.more").into()), |ui| {
         Button::command(CommandRef::new("view.newWindow"))
