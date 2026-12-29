@@ -40,6 +40,13 @@ fn frame(ctx: &egui::Context, app: &mut crate::WordApp) {
 #[test]
 fn system_locales_map_to_languages() {
     needs_catalogs!();
+    if bundled_ja() {
+        assert_eq!(lang_from_tag("ja_JP.UTF-8"), Some(lang("ja")));
+        assert_eq!(lang_from_tag("pt-BR"), None);
+        assert_eq!(first_supported([UNSUPPORTED, "ja-JP", "en"]), Some(lang("ja")));
+        assert_eq!(first_supported([]), None);
+        return;
+    }
     let cases = [
         ("pt-BR", Some(lang("pt-br"))),
         ("pt_BR.UTF-8", Some(lang("pt-br"))),
@@ -65,12 +72,12 @@ fn system_locales_map_to_languages() {
 fn settings_resolve_with_fallback() {
     needs_catalogs!();
     assert_eq!(Lang::from_pref("ja"), lang("ja"));
-    assert_eq!(Lang::from_pref("ZH-HANS"), lang("zh-hans"));
+    assert_eq!(Lang::from_pref("ZH-HANS"), if bundled_ja() { Lang::EN } else { lang("zh-hans") });
     assert_eq!(Lang::from_pref("en"), Lang::EN);
     // `auto` and unknown codes follow the system (English under test).
     assert_eq!(Lang::from_pref(AUTO), Lang::EN);
     assert_eq!(Lang::from_pref("xx-unknown"), Lang::EN);
-    assert_eq!(normalize_pref("Zh-Hant"), Some("zh-hant"));
+    assert_eq!(normalize_pref("Zh-Hant"), if bundled_ja() { None } else { Some("zh-hant") });
     assert_eq!(normalize_pref("Auto"), Some(AUTO));
     assert_eq!(normalize_pref("zh"), None, "only exact codes are settings");
     assert_eq!(normalize_pref("xx"), None);
@@ -104,18 +111,19 @@ fn the_language_setting_is_a_ui_command_and_persists() {
     embedded_host(&ctx);
     let mut app = new_app(wordcraft_doc::Document::new());
     assert_eq!(app.ui.language, AUTO);
-    let r = app.run("ui.language", serde_json::json!({"value": "ZH-HANT"})).unwrap();
-    assert_eq!(app.ui.language, "zh-hant");
-    assert_eq!(r["effective"], "zh-hant");
-    assert!(r["available"].as_array().is_some_and(|a| a.len() == LANGUAGES.len()));
+    let code = if bundled_ja() { "ja" } else { "zh-hant" };
+    let r = app.run("ui.language", serde_json::json!({"value": code.to_uppercase()})).unwrap();
+    assert_eq!(app.ui.language, code);
+    assert_eq!(r["effective"], code);
+    assert!(r["available"].as_array().is_some_and(|a| a.len() == Lang::all().count()));
     assert!(app.run("ui.language", serde_json::json!({"value": "xx"})).is_err());
-    assert_eq!(app.ui.language, "zh-hant", "an unknown code keeps the setting");
+    assert_eq!(app.ui.language, code, "an unknown code keeps the setting");
     // The next frame binds the setting's language.
     frame(&ctx, &mut app);
-    assert_eq!(current(), lang("zh-hant"));
+    assert_eq!(current(), lang(code));
     let saved = serde_json::to_string(&app.ui).unwrap();
     let restored: crate::prefs::Prefs = serde_json::from_str(&saved).unwrap();
-    assert_eq!(restored.language, "zh-hant");
+    assert_eq!(restored.language, code);
     // Settings saved before this option existed follow the system.
     let legacy: crate::prefs::Prefs = serde_json::from_str(r#"{"tab":"Home"}"#).unwrap();
     assert_eq!(legacy.language, AUTO);
@@ -129,6 +137,7 @@ fn the_language_setting_is_a_ui_command_and_persists() {
 /// One row per interface language: the tags the system may name it by and, when its name is
 /// known, its name in itself.
 const LOCALES: &[(&str, &[&str], Option<&str>)] = &[
+    ("ja", &["ja", "ja-JP", "ja_JP.UTF-8"], Some("日本語")),
     ("uk", &["uk", "uk-UA", "uk_UA.UTF-8"], None),
     ("pt-br", &["pt-BR", "pt_BR.UTF-8"], None),
     ("sr", &["sr", "sr-RS", "sr-Cyrl-RS"], None),
@@ -193,7 +202,7 @@ fn a_system_locale_and_a_saved_preference_pick_the_language_and_leave_the_docume
     app.run("ui.language", serde_json::json!({"value": "auto"})).unwrap();
     assert_eq!(app.ui.language, AUTO);
     assert_eq!(lang_from_tag("bs-Cyrl-BA"), None, "Cyrillic Bosnian has no catalog: a script is never crossed");
-    assert_eq!(lang_from_tag("sr-Latn-RS"), Some(lang("sr-latn")));
+    assert_eq!(lang_from_tag("sr-Latn-RS"), Lang::from_code("sr-latn"));
     if let Some(ar) = Lang::from_code("ar") {
         assert!(ar.rtl());
         assert!(Lang::all().filter(|l| l.rtl()).eq([ar]), "Arabic is the only right-to-left language");
@@ -205,11 +214,19 @@ fn a_system_locale_and_a_saved_preference_pick_the_language_and_leave_the_docume
 #[test]
 fn the_interface_language_sets_the_language_of_new_documents() {
     needs_catalogs!();
-    let rows =
-        [("pl", Some("pl-PL"), Some("Polish")), ("cs", Some("cs-CZ"), Some("Czech")), ("it", Some("it-IT"), Some("Italian")), ("de", None, None)];
+    let rows = [
+        ("pl", Some("pl-PL"), Some("Polish")),
+        ("cs", Some("cs-CZ"), Some("Czech")),
+        ("it", Some("it-IT"), Some("Italian")),
+        ("de", None, None),
+        ("ja", None, None),
+    ];
     let ctx = egui::Context::default();
     embedded_host(&ctx);
     for (pref, editing, name) in rows {
+        if bundled_ja() && pref != "ja" {
+            continue;
+        }
         let mut app = new_app(wordcraft_doc::Document::new());
         frame(&ctx, &mut app);
         assert_eq!(app.session.editing_lang, None, "English interface: WordCraft's default, US English");
@@ -346,6 +363,13 @@ fn the_languages_offered_are_the_embedded_ones_of_the_list() {
         assert_eq!(Lang::from_pref("fr"), Lang::EN, "a saved language without a catalog shows English");
         assert_eq!(normalize_pref("fr"), None);
         assert_eq!(tr(Lang::EN, "File"), "File");
+        return;
+    }
+    if bundled_ja() {
+        assert_eq!(all, ["en", "ja"]);
+        assert_eq!(tr(lang("ja"), "File"), "ファイル");
+        assert_eq!(trc(lang("ja"), "ribbonTab", "Layout"), "ページ レイアウト");
+        assert_eq!(Lang::from_pref("fr"), Lang::EN);
         return;
     }
     let listed: Vec<&str> = LANGUAGES.iter().map(|l| l.code).collect();

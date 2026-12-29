@@ -1040,7 +1040,9 @@ fn shading_options() -> String {
 fn table_shading_label_is_painted_beside_its_arrow() {
     use egui::accesskit::Role;
     // Vietnamese and German labels need the embedded catalogs (CI has them); English always runs in both themes.
-    let cases: &[(&str, egui::Theme)] = if crate::i18n::catalogs_embedded() {
+    let cases: &[(&str, egui::Theme)] = if crate::i18n::bundled_ja() {
+        &[("en", egui::Theme::Light), ("en", egui::Theme::Dark), ("ja", egui::Theme::Light)]
+    } else if crate::i18n::catalogs_embedded() {
         &[("en", egui::Theme::Light), ("en", egui::Theme::Dark), ("vi", egui::Theme::Light), ("de", egui::Theme::Light)]
     } else {
         &[("en", egui::Theme::Light), ("en", egui::Theme::Dark)]

@@ -382,7 +382,8 @@ fn length_units_follow_the_interface_language() {
         return;
     }
     let mut a = app();
-    a.run("ui.language", json!({"value": "ru"})).unwrap();
+    let code = if crate::i18n::bundled_ja() { "ja" } else { "ru" };
+    a.run("ui.language", json!({"value": code})).unwrap();
     let mut h = crate::test_harness::builder().build_ui_state(
         |ui, app: &mut WordApp| {
             let ctx = ui.ctx().clone();
@@ -393,8 +394,13 @@ fn length_units_follow_the_interface_language() {
     );
     // The frames bind the interface language through the input the app hands the runtime.
     crate::test_harness::frames(&mut h, 2);
-    assert_eq!(unit_suffix(Unit::Centimeters), " см");
-    assert_eq!(length(72.0, Unit::Centimeters, &craft::i18n::Format::from_tag("ru-RU")), "2,54 см");
+    if code == "ja" {
+        assert_eq!(crate::i18n::current().code(), "ja");
+        assert_eq!(length(72.0, Unit::Centimeters, &craft::i18n::Format::from_tag("ja-JP")), "2.54 cm");
+    } else {
+        assert_eq!(unit_suffix(Unit::Centimeters), " см");
+        assert_eq!(length(72.0, Unit::Centimeters, &craft::i18n::Format::from_tag("ru-RU")), "2,54 см");
+    }
     h.state_mut().run("ui.language", json!({"value": "en"})).unwrap();
     crate::test_harness::frames(&mut h, 2);
     assert_eq!(unit_suffix(Unit::Millimeters), " mm", "English keeps the English names");

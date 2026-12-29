@@ -492,6 +492,12 @@ fn install_test_host(ctx: &egui::Context, i18n: std::sync::Arc<I18n>, lang: craf
     craft::host::Host::builder(craft::host::AppInfo { id: "alt-docs", name: "Alt-Docs", version: "0" }).i18n(i18n).lang(lang).install(ctx);
 }
 
+/// The built-in distribution ships Japanese only; external catalog builds exercise the full suite.
+#[cfg(test)]
+pub(crate) fn bundled_ja() -> bool {
+    option_env!("CRAFT_I18N_DIR").is_none_or(str::is_empty)
+}
+
 /// For a test that needs the embedded catalogs: `false`, with a note, when none were embedded
 /// (`CRAFT_I18N_DIR` unset), so the test can skip; the interface is then English only.
 #[cfg(test)]
