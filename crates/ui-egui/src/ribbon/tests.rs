@@ -641,6 +641,7 @@ fn contextual_tabs_follow_the_selection() {
         }
         assert!(!contextual_tabs(&h.state().session).contains(&tab), "{tab}: gone with the selection");
         assert!(!on_strip(&h), "{tab} left the strip");
+        assert_eq!(h.state().ui.tab, "Home");
     }
 }
 
@@ -1039,7 +1040,9 @@ fn shading_options() -> String {
 fn table_shading_label_is_painted_beside_its_arrow() {
     use egui::accesskit::Role;
     // Vietnamese and German labels need the embedded catalogs (CI has them); English always runs in both themes.
-    let cases: &[(&str, egui::Theme)] = if crate::i18n::catalogs_embedded() {
+    let cases: &[(&str, egui::Theme)] = if crate::i18n::bundled_ja() {
+        &[("en", egui::Theme::Light), ("en", egui::Theme::Dark), ("ja", egui::Theme::Light)]
+    } else if crate::i18n::catalogs_embedded() {
         &[("en", egui::Theme::Light), ("en", egui::Theme::Dark), ("vi", egui::Theme::Light), ("de", egui::Theme::Light)]
     } else {
         &[("en", egui::Theme::Light), ("en", egui::Theme::Dark)]
@@ -2987,4 +2990,22 @@ fn typing_right_after_the_page_break_button_goes_on_the_new_page() {
     crate::test_harness::frames(&mut h, 2);
     let text = h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body);
     assert_eq!(text.trim_end_matches(['\r', '\n']), format!("Short paragraph.\n{}\nPage two", wordcraft_doc::para::PAGE_BREAK));
+}
+
+#[test]
+fn series_ribbon_order_and_repeated_click() {
+    assert_eq!(
+        super::TABS,
+        ["File", "Home", "Insert", "Draw", "Layout", "Design", "References", "Citations", "Mailings", "Review", "View", "Developer", "Help"]
+    );
+    let app = WordApp::new(Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+    let mut h = app_harness(app, vec2(1600.0, 900.0));
+    assert_eq!(h.state().ui.tab, "Home");
+    h.get_by_role_and_label(egui::accesskit::Role::Tab, "Home").click();
+    crate::test_harness::frames(&mut h, 3);
+    assert!(h.state().ui.ribbon_collapsed);
+    h.get_by_role_and_label(egui::accesskit::Role::Tab, "Insert").click();
+    crate::test_harness::frames(&mut h, 3);
+    assert_eq!(h.state().ui.tab, "Insert");
+    assert!(!h.state().ui.ribbon_collapsed);
 }

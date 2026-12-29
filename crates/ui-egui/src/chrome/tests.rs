@@ -1237,9 +1237,10 @@ fn the_title_bar_search_keeps_its_index_until_the_commands_or_the_language_chang
     assert!(!std::sync::Arc::ptr_eq(&built, &rebuilt), "a new command registry builds it again");
 
     if crate::i18n::catalogs_embedded() {
-        h.state_mut().run("ui.language", json!({"value": "de"})).unwrap();
+        let code = if crate::i18n::bundled_ja() { "ja" } else { "de" };
+        h.state_mut().run("ui.language", json!({"value": code})).unwrap();
         crate::test_harness::frames(&mut h, 2);
-        assert_eq!(crate::i18n::current().code(), "de");
+        assert_eq!(crate::i18n::current().code(), code);
         assert!(!std::sync::Arc::ptr_eq(&rebuilt, &index(&h)), "another interface language builds it again");
     }
 }

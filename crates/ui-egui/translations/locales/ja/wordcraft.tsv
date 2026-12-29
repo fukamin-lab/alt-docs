@@ -12,10 +12,30 @@
 	Table of Contents	目次
 	Track Changes	変更履歴の記録
 	Layout	レイアウト
-	Review	校閲
+	Review	レビュー
 	View	表示
 	File	ファイル
 	Save	保存
 	Open	開く
 	New	新規
 	Print	印刷
+ribbonTab	Layout	ページ レイアウト
+	Developer	開発
+	Citations	引用管理
+	Help	ヘルプ
+	Table Design	テーブル デザイン
+	Table Layout	テーブル レイアウト
+	Picture Format	画像の書式
+	Shape Format	図形の書式
+	Chart Design	グラフ デザイン
+	Diagram Design	図表デザイン
+	Equation	数式
+	Outlining	アウトライン
+	Options	オプション
+	Interface theme:	アプリのテーマ：
+	Paragraph Tools	段落ツール
+	Dark Mode	ページの配色
+	Switch\nModes	配色の切替
+	Editing	編集
+	Voice	音声
+	Editor	エディター

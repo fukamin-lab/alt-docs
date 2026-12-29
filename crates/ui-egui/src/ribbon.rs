@@ -101,10 +101,8 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
             app.equation_prev_tab = Some(app.ui.tab.clone());
             app.ui.tab = "Equation".into();
         }
-    } else if let Some(prev) = app.equation_prev_tab.take()
-        && app.ui.tab == "Equation"
-    {
-        app.ui.tab = prev;
+    } else if app.equation_prev_tab.take().is_some() && app.ui.tab == "Equation" {
+        app.ui.tab = crate::DEFAULT_TAB.into();
     }
     // Outline view brings up the Outlining tab; closing it goes back.
     if app.session.view.mode == wordcraft_layout::ViewMode::Outline {
@@ -112,21 +110,17 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
             app.outline_prev_tab = Some(app.ui.tab.clone());
             app.ui.tab = "Outlining".into();
         }
-    } else if let Some(prev) = app.outline_prev_tab.take()
-        && app.ui.tab == "Outlining"
-    {
-        app.ui.tab = prev;
+    } else if app.outline_prev_tab.take().is_some() && app.ui.tab == "Outlining" {
+        app.ui.tab = crate::DEFAULT_TAB.into();
     }
     // The tabs shown: File, the user's tabs in their order (Customize Ribbon, #379), then the
-    // contextual ones (the Outlining tab right after File). A contextual tab (Table, Picture
+    // contextual ones (including Outlining at the right). A contextual tab (Table, Picture
     // Format) may be stored while the selection moved away, and a tab may have been hidden.
     let user_tabs = app.session.ribbon.tabs().into_owned();
     let mut names: Vec<(String, bool)> = vec![("File".to_string(), false)];
     names.extend(user_tabs.iter().filter(|e| !e.hidden).map(|e| (e.name.clone(), e.custom)));
     for ct in contextual_tabs(&app.session) {
-        if ct == "Outlining" {
-            names.insert(1.min(names.len()), (ct.to_string(), false));
-        } else if !names.iter().any(|(n, _)| n == ct) {
+        if !names.iter().any(|(n, _)| n == ct) {
             names.push((ct.to_string(), false));
         }
     }
@@ -142,7 +136,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
         .iter()
         .map(|(name, custom)| {
             // A custom tab's name is the user's own text: shown as typed.
-            let label = if *custom { name.clone() } else { tl!(name.as_str()).to_string() };
+            let label = if *custom { name.clone() } else { crate::i18n::tc("ribbonTab", name.as_str()).to_string() };
             let tab = RibbonTab::new(name.clone(), label);
             let contextual = wordcraft_engine::ribbon::CONTEXTUAL_TABS.contains(&name.as_str()) && !user_tabs.iter().any(|e| e.name == *name);
             if contextual { tab.contextual() } else { tab }
@@ -201,6 +195,21 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
         });
     if !ui.is_sizing_pass() {
         app.chrome.ribbon_context_menu = context_open.get();
+    }
+    // A repeated primary click toggles the active tab. Ignore the framework's
+    // second click toggle so double-clicking does not immediately undo it.
+    let target = out.picked.as_ref().or(out.shown.as_ref());
+    if target.is_some_and(|t| t != &app.ui.tab && t != "File") {
+        collapsed = false;
+    } else if ui.input(|i| i.pointer.button_double_clicked(egui::PointerButton::Primary)) {
+        collapsed = app.ui.ribbon_collapsed;
+    } else if ui.input(|i| i.pointer.primary_clicked())
+        && out.tab_ids.iter().any(|(key, id)| {
+            key == &app.ui.tab
+                && out.controls.as_ref().is_some_and(|record| record.elements.iter().any(|el| el.node() == *id && ui.rect_contains_pointer(el.rect)))
+        })
+    {
+        collapsed = !app.ui.ribbon_collapsed;
     }
     if collapsed != app.ui.ribbon_collapsed {
         let _ = app.run("ui.collapseRibbon", json!({}));

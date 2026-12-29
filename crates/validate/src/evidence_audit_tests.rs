@@ -2447,7 +2447,7 @@ fn mutation_anchored_fixture_requires_relative_tracked_checkout_path() {
     let hardlink_to_tracked = fixture_dir.join("untracked-hardlink.docx");
     std::fs::hard_link(&tracked, &hardlink_to_tracked).unwrap();
 
-    let mut bad_paths: Vec<(&str, String)> = vec![
+    let bad_paths: Vec<(&str, String)> = vec![
         ("absolute-tracked", tracked.to_string_lossy().into_owned()),
         ("untracked-in-checkout", "corpus/calibration/untracked.docx".into()),
         ("staged-uncommitted", "corpus/calibration/staged-only.docx".into()),
@@ -2456,6 +2456,8 @@ fn mutation_anchored_fixture_requires_relative_tracked_checkout_path() {
         ("untracked-hardlink-to-tracked", "corpus/calibration/untracked-hardlink.docx".into()),
     ];
 
+    #[cfg(unix)]
+    let mut bad_paths = bad_paths;
     #[cfg(unix)]
     {
         let link_untracked = fixture_dir.join("link-untracked.docx");

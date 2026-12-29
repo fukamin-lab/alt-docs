@@ -257,6 +257,8 @@ fn read_bytes(name: &str, bytes: &[u8], password: Option<&str>, page: &wordcraft
         }
         // Plain text goes through the formats importer: BOMs, unmarked UTF-16, Windows-1252.
         "txt" | "text" => wordcraft_formats::txt::import_on(bytes, page),
+        // Bound nesting before probing the native shape or importing as text.
+        "json" if json_depth(bytes) > NATIVE_MAX_DEPTH => return Err(format!("{name}: nested more than {NATIVE_MAX_DEPTH} levels deep")),
         "json" if !is_native_json(name, bytes) => {
             let mut d = wordcraft_formats::txt::import_on(bytes, page);
             d.json_as_text = true;
@@ -342,11 +344,8 @@ pub(crate) fn json_depth(bytes: &[u8]) -> usize {
 /// A native `.json` document, nested at most [`NATIVE_MAX_DEPTH`] deep.
 fn read_native(bytes: &[u8]) -> Result<Document, String> {
     use serde::Deserialize;
-    if json_depth(bytes) > NATIVE_MAX_DEPTH {
-        return Err(format!("nested more than {NATIVE_MAX_DEPTH} levels deep"));
-    }
     let mut de = serde_json::Deserializer::from_slice(bytes);
-    // The scan above bounds the depth serde_json would otherwise cap at 128.
+    // The JSON dispatch guard bounds the depth serde_json would otherwise cap at 128.
     de.disable_recursion_limit();
     let doc = Document::deserialize(&mut de).map_err(|e| e.to_string())?;
     de.end().map_err(|e| e.to_string())?;

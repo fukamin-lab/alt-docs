@@ -163,6 +163,7 @@ impl Document {
             media_index: _,
             kept: _,
             missing_pictures: _,
+            json_as_text: _,
             fit_state: _,
         } = self;
         let Document {
@@ -186,6 +187,7 @@ impl Document {
             media_index: _,
             kept: _,
             missing_pictures: _,
+            json_as_text: _,
             fit_state: _,
         } = other;
         same_blocks(body, other_body)
