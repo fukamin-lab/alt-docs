@@ -143,7 +143,10 @@ impl WordApp {
                     if app.session.md_source.is_some() {
                         crate::md_source::show(app, ui);
                     } else {
-                        canvas::show(app, ui);
+                        crate::md_source::formatted_bar(app, ui);
+                        if app.session.md_source.is_none() {
+                            canvas::show(app, ui);
+                        }
                     }
                 });
                 if app.session.read_aloud.open && !stale(app) {

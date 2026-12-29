@@ -93,6 +93,7 @@ impl WordApp {
             shape_variation,
             equation_symbol_set,
             md_source_visit,
+            markdown_view,
             more_colors,
             shared_selection,
             tab,
@@ -200,6 +201,7 @@ impl WordApp {
             shape_variation,
             equation_symbol_set,
             md_source_visit,
+            markdown_view,
             more_colors,
             shared_selection,
         }
@@ -367,6 +369,7 @@ impl WordApp {
             theme::set_dark_text_curve(ctx);
             self.ctx = Some(ctx.clone());
         }
+        crate::md_source::initial_view(self);
         updates_ui::tick(self, ctx);
         crate::language_packs::tick(self);
         // PDFs and prints show a page reference or a REF to a missing bookmark in the

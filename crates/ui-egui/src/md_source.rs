@@ -27,8 +27,222 @@ fn text_before_pass(events: &EditEvents<String>) -> Option<&String> {
     })
 }
 
+use wordcraft_engine::cmd::md_source::{
+    self as engine,
+    blocks::{Index, Kind},
+};
+
+#[derive(Default)]
+pub(crate) struct View {
+    document: Option<u64>,
+    blocks: bool,
+    index: Option<(u64, Index)>,
+    draft: Option<Draft>,
+    notice: String,
+    pending: bool,
+    focus: bool,
+    scroll: bool,
+    anchor: Option<f32>,
+    reveal: Option<usize>,
+}
+
+struct Draft {
+    row: usize,
+    original: String,
+    text: String,
+}
+
+impl View {
+    pub(crate) fn hold(&mut self, action: &str) -> bool {
+        if self.draft.is_none() {
+            return false;
+        }
+        self.pending = true;
+        self.notice = format!("{action}を保留中です。反映または破棄した後、もう一度操作してください。");
+        true
+    }
+}
+
+pub(crate) fn initial_view(app: &mut WordApp) {
+    let id = app.session.document_id();
+    if app.markdown_view.document == Some(id) {
+        return;
+    }
+    app.markdown_view = View { document: Some(id), ..Default::default() };
+    if engine::is_markdown_path(&app.session) && app.session.md_source.is_none() {
+        app.markdown_view.blocks = app.run("view.markdownSource", serde_json::json!({"value":true})).is_ok();
+    }
+}
+
+pub(crate) fn formatted_bar(app: &mut WordApp, ui: &mut Ui) {
+    if !engine::is_markdown_path(&app.session) {
+        return;
+    }
+    ui.horizontal(|ui| {
+        if ui.button("ブロックに戻る").clicked() && app.run("view.markdownSource", serde_json::json!({"value":true})).is_ok() {
+            app.markdown_view.blocks = true;
+            app.markdown_view.index = None;
+            app.markdown_view.scroll = true;
+        }
+        ui.label("書式を変更すると Markdown が再生成され、元の記法が変わることがあります。");
+    });
+}
+
+fn block_pane(app: &mut WordApp, ui: &mut Ui) -> bool {
+    let view = &mut app.markdown_view;
+    let mut formatted = false;
+    ui.horizontal(|ui| {
+        if ui.selectable_label(view.blocks, "ブロック").clicked() && !view.blocks {
+            engine::apply(&mut app.session);
+            if app.session.md_source.as_ref().is_some_and(|s| !s.is_pending()) {
+                view.blocks = true;
+                view.index = None;
+                view.scroll = true;
+            }
+        }
+        if ui.selectable_label(!view.blocks, "全文編集").clicked() && !view.hold("全文編集への切替") {
+            if view.blocks {
+                view.reveal = app.session.md_source.as_ref().map(|s| s.caret);
+            }
+            view.blocks = false;
+            view.index = None;
+            if let Some(src) = &mut app.session.md_source {
+                src.place_caret = true;
+            }
+        }
+        if ui.button("書式表示").clicked() && !view.hold("書式表示への切替") {
+            formatted = true;
+        }
+        ui.separator();
+        ui.weak(if view.blocks { "段落を選んで編集  ·  変更後は別名で保存" } else { "Markdown 原文" });
+    });
+    if formatted {
+        let _ = app.run("view.markdownSource", serde_json::json!({"value":false}));
+        return true;
+    }
+    if !view.blocks {
+        return false;
+    }
+    let rev = app.session.rev();
+    let Some(src) = app.session.md_source.as_ref() else { return true };
+    if src.reset_undo && view.draft.is_none() {
+        view.index = None;
+        if let Some(source) = app.session.md_source.as_mut() {
+            source.reset_undo = false;
+            app.md_source_visit = app.md_source_visit.wrapping_add(1);
+        }
+    }
+    let Some(src) = app.session.md_source.as_ref() else { return true };
+    if view.index.as_ref().is_none_or(|(v, _)| *v != rev) && view.draft.is_none() {
+        view.index = engine::block_edit::inspect(&app.session.doc, &src.text, rev).ok().map(|idx| (rev, idx));
+    }
+    let Some((_, index)) = &view.index else {
+        ui.label("ブロックを特定できません。全文編集を使用してください。");
+        return true;
+    };
+    if index.regions().is_empty() {
+        ui.label("空の文書です。全文編集から入力してください。");
+    }
+    let mut apply = false;
+    let mut discard = false;
+    let mut caret = None;
+    let mut full = false;
+    let target = index.regions().partition_point(|r| r.bytes.start <= src.caret).saturating_sub(1);
+    egui::ScrollArea::vertical().id_salt(("md-blocks", view.document)).show(ui, |ui| {
+        let margin = ((ui.available_width() - 840.) / 2.).clamp(20., 120.);
+        egui::Frame::new().inner_margin(egui::Margin::symmetric(margin as i8, 0)).show(ui, |ui| {
+            ui.set_min_width(ui.available_width());
+            ui.add_space(12.);
+            for (id, r) in index.regions().iter().enumerate() {
+                let Some(raw) = src.text.get(r.bytes.clone()) else { continue };
+                ui.push_id(id, |ui| {
+                    if view.scroll && id == target {
+                        if let Some(offset) = view.anchor.take() {
+                            let delta = ui.clip_rect().top() + offset - ui.cursor().top();
+                            ui.scroll_with_delta(egui::vec2(0., delta));
+                        } else {
+                            ui.scroll_to_cursor(Some(egui::Align::Center));
+                        }
+                        view.scroll = false;
+                    }
+                    if let Some(d) = view.draft.as_mut().filter(|d| d.row == id) {
+                        let field =
+                            ui.add(egui::TextEdit::multiline(&mut d.text).desired_width(f32::INFINITY).desired_rows(3).font(egui::TextStyle::Body));
+                        if std::mem::take(&mut view.focus) {
+                            field.request_focus();
+                        }
+                        ui.horizontal(|ui| {
+                            apply = ui.button(if view.pending { "反映" } else { "確定" }).clicked();
+                            discard = ui.button(if view.pending { "破棄" } else { "取消" }).clicked();
+                            if view.pending && ui.button("操作中止").clicked() {
+                                view.pending = false;
+                                view.notice.clear();
+                            }
+                            ui.weak("Enter は変換・改行用です");
+                        });
+                        if !view.notice.is_empty() {
+                            ui.label(&view.notice);
+                        }
+                    } else {
+                        let label = match r.kind {
+                            Kind::Heading(n) => egui::RichText::new(raw.trim_start_matches('#').trim()).strong().size(28.0 - f32::from(n) * 1.5),
+                            Kind::Paragraph => egui::RichText::new(raw).size(18.0),
+                            Kind::Source => egui::RichText::new(raw).monospace().size(15.0),
+                        };
+                        let response = ui.add_enabled(view.draft.is_none(), egui::Button::new(label).wrap().frame(false));
+                        if response.clicked() {
+                            view.anchor = Some(response.rect.top() - ui.clip_rect().top());
+                            caret = Some(r.bytes.start);
+                            if r.kind == Kind::Source {
+                                full = true;
+                            } else {
+                                view.draft = Some(Draft { row: id, original: raw.to_owned(), text: raw.to_owned() });
+                                view.focus = true;
+                                view.notice.clear();
+                            }
+                        }
+                        if r.kind == Kind::Source {
+                            ui.weak("原文  ·  全文編集で変更");
+                        }
+                    }
+                    ui.add_space(10.);
+                });
+            }
+        });
+    });
+    if let Some(pos) = caret
+        && let Some(src) = app.session.md_source.as_mut()
+    {
+        src.caret = pos;
+        src.place_caret = true;
+    }
+    if full {
+        view.reveal = caret;
+        view.blocks = false;
+        view.index = None;
+        return true;
+    }
+    if apply && let Some(d) = &view.draft {
+        if d.original == d.text || engine::commit_block(&mut app.session, index, d.row, &d.original, &d.text).is_ok() {
+            discard = true;
+        } else {
+            view.notice = "範囲を保護するため確定できません。元の内容を確認し、複数行の変更は全文編集で行ってください。".into();
+        }
+    }
+    if discard {
+        view.draft = None;
+        view.index = None;
+        view.pending = false;
+        view.notice.clear();
+    }
+    true
+}
+
 /// Draw the pane in the place of the page.
 pub fn show(app: &mut WordApp, ui: &mut Ui) {
+    if block_pane(app, ui) {
+        return;
+    }
     let ctx = ui.ctx().clone();
     let now = monotonic_ms();
     if app.session.md_source.as_ref().is_some_and(|src| src.is_pending() && now - src.applied_at_ms > APPLY_EVERY_MS) {
@@ -57,18 +271,40 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
             .show(ui);
         }
         // The caret this pass began with, for the refusal below.
+        let reveal = app.markdown_view.reveal.take();
         let caret_before = src.caret;
-        // A multi-line field: Enter breaks lines, and it holds no character limit. Tab types a tab, which
-        // Markdown code blocks use.
-        let out = TextField::new(tl!("Markdown Source"), Bind::bound(&mut src.text))
-            .placeholder(tl!("Markdown Source"))
-            .mono()
-            .lines(2)
-            .tab_inserts(true)
-            .caret(Bind::bound(&mut src.caret))
-            .sizing(Sizing::Fill)
-            .id_salt(("md-source", app.md_source_visit))
-            .show(ui);
+        let height = ui.available_height();
+        let rows = src.text.lines().count().max(2);
+        let long = rows > 30;
+        let out = egui::ScrollArea::vertical()
+            .id_salt(("source-scroll", app.md_source_visit))
+            .show(ui, |ui| {
+                let size = egui::vec2(ui.available_width(), if long { height.max(rows as f32 * 15.0 + 16.0) } else { height });
+                let field = ui
+                    .allocate_ui(size, |ui| {
+                        let field = TextField::new(tl!("Markdown Source"), Bind::bound(&mut src.text))
+                            .placeholder(tl!("Markdown Source"))
+                            .mono()
+                            .lines(if long { rows } else { 2 })
+                            .tab_inserts(true)
+                            .caret(Bind::bound(&mut src.caret))
+                            .id_salt(("md-source", app.md_source_visit));
+                        field.sizing(Sizing::Fill).show(ui)
+                    })
+                    .inner;
+                if long && (reveal.is_some() || src.caret != caret_before) {
+                    let byte = src.text.floor_char_boundary(reveal.unwrap_or(src.caret).min(src.text.len()));
+                    let line = src.text[..byte].bytes().filter(|b| *b == b'\n').count();
+                    let rect = field.response.rect;
+                    let y = rect.top() + rect.height() * (line as f32 + 0.5) / rows as f32;
+                    ui.scroll_to_rect(
+                        egui::Rect::from_center_size(egui::pos2(rect.center().x, y), egui::vec2(1., 24.)),
+                        reveal.map(|_| egui::Align::Center),
+                    );
+                }
+                field
+            })
+            .inner;
         // The field limits by characters and the engine's limit is in bytes, so the refusal is ours.
         if src.text.len() > max {
             match text_before_pass(&out.events) {

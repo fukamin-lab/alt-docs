@@ -44,6 +44,22 @@ impl WordApp {
     /// Close, Envelopes, Labels and Finish & Merge on a document with unsaved changes first ask
     /// Save / Don't Save / Cancel, and the command runs once that is answered (`ui.saveChanges`).
     pub fn run(&mut self, id: &str, params: Value) -> Result<Value, String> {
+        if (id.starts_with("file.")
+            || matches!(
+                id,
+                "ui.quit"
+                    | "view.markdownSource"
+                    | "view.switchWindows"
+                    | "view.printLayout"
+                    | "view.webLayout"
+                    | "view.draft"
+                    | "view.outline"
+                    | "view.readMode"
+            ))
+            && self.markdown_view.hold("操作")
+        {
+            return Err("編集中のブロックを反映または破棄してください。".into());
+        }
         if id == "file.close"
             && let Some(result) = self.raise_closing()
         {

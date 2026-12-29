@@ -588,6 +588,9 @@ impl WordApp {
     /// The window's close button (or the system) asked to quit. Returns true to let the window
     /// close; with unsaved changes it asks first and returns false.
     pub fn close_requested(&mut self) -> bool {
+        if self.markdown_view.hold("終了") {
+            return false;
+        }
         if self.printing.busy() {
             self.status(tl!("Wait for the print job to finish submitting before closing."));
             return false;

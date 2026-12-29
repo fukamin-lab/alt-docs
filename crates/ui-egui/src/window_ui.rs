@@ -60,6 +60,7 @@ pub(crate) struct WindowUi {
     pub(crate) shape_variation: Option<format_shape::Variation>,
     pub(crate) equation_symbol_set: usize,
     pub(crate) md_source_visit: u64,
+    pub(crate) markdown_view: crate::md_source::View,
     pub(crate) more_colors: std::collections::HashMap<String, colors::Target>,
     /// Last selection this window published to the primary selection (#6473). Per window: each
     /// window has its own caret, and another window's pass must not reset or replace it.
@@ -117,6 +118,7 @@ impl WindowUi {
             shape_variation: None,
             equation_symbol_set: Default::default(),
             md_source_visit: 0,
+            markdown_view: Default::default(),
             more_colors: Default::default(),
             shared_selection: None,
             tab,
@@ -251,6 +253,7 @@ impl WordApp {
             shape_variation,
             equation_symbol_set,
             md_source_visit,
+            markdown_view,
             more_colors,
             shared_selection,
         } = self;
@@ -356,6 +359,7 @@ impl WordApp {
             shape_variation,
             equation_symbol_set,
             md_source_visit,
+            markdown_view,
             more_colors,
             shared_selection,
             tab,

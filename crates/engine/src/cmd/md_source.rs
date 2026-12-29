@@ -192,8 +192,9 @@ pub fn is_markdown_file(path: &std::path::Path) -> bool {
 }
 
 /// Whether the current session's path points to a Markdown file.
-fn is_markdown_path(s: &Session) -> bool {
-    s.path.as_deref().is_some_and(is_markdown_file)
+/// A restored Markdown draft has source bytes but deliberately has no destination yet.
+pub fn is_markdown_path(s: &Session) -> bool {
+    s.path.as_deref().is_some_and(is_markdown_file) || (s.path.is_none() && s.md_file.block_edit && s.md_file.retained().is_some())
 }
 
 /// Checks whether the Markdown Source view can currently be toggled in `s`.

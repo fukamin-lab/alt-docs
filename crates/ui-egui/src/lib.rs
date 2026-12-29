@@ -621,6 +621,7 @@ pub struct WordApp {
     pub(crate) options_state: craft::ui::patterns::preferences::PreferencesState,
     /// The Markdown Source pane's last visit.
     pub(crate) md_source_visit: u64,
+    pub(crate) markdown_view: crate::md_source::View,
     /// Keytips are showing (set from the keytips' output each pass).
     pub(crate) keytips_active: bool,
     /// The dialogs this window has open.
