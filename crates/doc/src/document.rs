@@ -143,6 +143,7 @@ impl Document {
     /// change to it counts (the same rule the session's edit snapshot follows).
     pub fn same_content(&self, other: &Document) -> bool {
         let Document {
+            json_as_text: _, // File format on save, not editable content.
             body,
             last_section,
             parts,
@@ -165,6 +166,7 @@ impl Document {
             fit_state: _,
         } = self;
         let Document {
+            json_as_text: _,
             body: other_body,
             last_section: other_section,
             parts: other_parts,
