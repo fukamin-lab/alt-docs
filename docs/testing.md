@@ -1,4 +1,7 @@
-# Layout test fonts
+# Alt-Docs のレイアウト試験とフォント
+
+[ビルドと検査](build.md)のうち、レイアウト試験で使用するフォントと再現条件を説明します。
+
 
 Layout unit tests use only the 16 font files already pinned under `assets/fonts/`: Source Sans 3,
 Source Serif 4, Inter and JetBrains Mono, with their bundled styles. Family listings also include

@@ -1,4 +1,7 @@
-# WordCraft architecture
+# Alt-Docs の内部構成
+
+デスクトップと CLI は同じ文書エンジンを使用します。[ビルド方法](build.md)と、以下の内部パッケージ名を区別してください。
+
 
 > **Last reviewed:** 2026-10-28 · **Last updated:** 2026-12-11 · **Change:** trivial (resolved UI dependencies below L6, #9650) · previously trivial (document the layering rules enforced by `cargo xtask layers`, including `craft-ui`, `craft-ui-test-kit`, `craft-window` and `craft-update` staying at L6+; previously trivial: the hostile-parameter test now has a sibling for `file.*`, `insert.picture` and `insert.textFromFile`; previously trivial: craft-proof's row says what a build without the Language data keeps: English spelling from an installed Hunspell English or the built-in list, rule hyphenation for Bulgarian, Turkish and Russian; previously minor: proofing moved out: `wordcraft-proof` is craft-libs' `craft-proof`, its Language data craft-i18n's `language-data/` embedded from `CRAFT_I18N_DIR`; previously major: crate and layer inventory, source counts, proofing languages and module boundaries re-measured from this checkout; previously minor: `proof` is per language: English and Polish; previously major: first committed version; `plan/architecture.md` is local-only) · **Target:** Microsoft Word (Microsoft 365) for Mac 16.113.4
 

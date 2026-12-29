@@ -1,8 +1,11 @@
-# Control protocol
+# Alt-Docs のウィンドウ制御プロトコル
 
-> **Last updated:** 2026-12-09 · with the suite's `AI-MCP` flag `wordcraft-cli mcp` sends no `agentRoots`; a request without them is confined to the agent folders. Earlier: `wordcraft-cli mcp` reaches the agent link with the agent folders as both roots; the agent link serves without the suite's `AI-MCP` flag while File › Options › Agents › Let AI agents use this window is on; agents are set up with `wordcraft-cli mcp` ([MCP server](mcp.md)). Earlier: the window's agent link (#8415); `--connect` is deprecated. Earlier: The methods as the control channel answers them since the craft framework port (#7101): `ui.type`, `ui.click` with `hold`, `ui.release`, the `command` modifier, wheel units `points` and `lines`, the screenshot reply's `base64`, the methods the table was missing, and an idle connection closing after 30 s. Earlier: `wordcraft-cli mcp --connect` was refused (#7124). Earlier: The control channel authenticates once per connection with a token (`auth`), replacing the per-request key. Earlier: Correct the force-close request envelope and document the optional command search parameter; command behavior unchanged. #6146: scroll speed preferences (`ui.scrollSpeed`, `ui.touchpadScrollSpeed`); #6159: refuse ui.screenshot on secondary document windows and support root window selection with view.switchWindows.
+起動中のウィンドウをローカルで操作するための仕様です。画面を開かずに編集する場合は [MCP の設定](automation.md)を使います。
 
-Start the app with a control port: `wordcraft --control 7981` (or `WORDCRAFT_CONTROL_PORT=7981`).
+
+> **Last updated:** 2026-12-09 · with the suite's `AI-MCP` flag `alt-docs-cli mcp` sends no `agentRoots`; a request without them is confined to the agent folders. Earlier: `alt-docs-cli mcp` reaches the agent link with the agent folders as both roots; the agent link serves without the suite's `AI-MCP` flag while File › Options › Agents › Let AI agents use this window is on; agents are set up with `alt-docs-cli mcp` ([MCP server](mcp.md)). Earlier: the window's agent link (#8415); `--connect` is deprecated. Earlier: The methods as the control channel answers them since the craft framework port (#7101): `ui.type`, `ui.click` with `hold`, `ui.release`, the `command` modifier, wheel units `points` and `lines`, the screenshot reply's `base64`, the methods the table was missing, and an idle connection closing after 30 s. Earlier: `alt-docs-cli mcp --connect` was refused (#7124). Earlier: The control channel authenticates once per connection with a token (`auth`), replacing the per-request key. Earlier: Correct the force-close request envelope and document the optional command search parameter; command behavior unchanged. #6146: scroll speed preferences (`ui.scrollSpeed`, `ui.touchpadScrollSpeed`); #6159: refuse ui.screenshot on secondary document windows and support root window selection with view.switchWindows.
+
+Start the app with a control port: `alt-docs --control 7981` (or `WORDCRAFT_CONTROL_PORT=7981`).
 A missing or invalid port after `--control` (not 1–65535) prints an error and exits with status 2.
 File › Options › Agents › Allow Agent Control off refuses it (the app says so and runs without
 it). It listens on `127.0.0.1` only. Agents don't need it: they use the [MCP server](mcp.md), which
@@ -56,7 +59,7 @@ exit.
 - At most 16 connections are served at once; the next one gets `connection limit reached`.
 
 A channel started with `--control` is not confined to folders (#3695, #5819): it is for scripts and
-tests you run yourself. `wordcraft-cli mcp` doesn't use it.
+tests you run yourself. `alt-docs-cli mcp` doesn't use it.
 
 ## The agent link
 
@@ -64,7 +67,7 @@ While File › Options › Agents › *Let AI agents use this window* is on (sav
 `integrations.connectAgents`, off by default), the window serves this channel for agents without
 `--control`, and stops when it goes off, with no restart. With the suite's `AI-MCP` flag, ArtCraft
 Launcher › Settings › AI agents › *Let AI agents use Craft apps* decides instead. Agents reach it
-through `wordcraft-cli mcp` given the agent folders as both roots ([MCP server](mcp.md#in-the-open-window));
+through `alt-docs-cli mcp` given the agent folders as both roots ([MCP server](mcp.md#in-the-open-window));
 nothing else needs setting up. File › Options › Agents shows where it stands; its Control Port is 0 (any free port)
 unless set there. Allow Agent Control off refuses it, as it refuses `--control`. A settings file
 without `connectAgents` reads as off, whatever its Control Port: only the person turns it on.
@@ -80,7 +83,7 @@ replaced with a new token), and the window publishes where it listens in
 ```
 
 The file holds no secret. A crashed window can leave it behind; the next launch removes it when
-nothing listens on its port. `wordcraft-cli mcp` reads it before every tool call and signs in
+nothing listens on its port. `alt-docs-cli mcp` reads it before every tool call and signs in
 with the challenge handshake, so a program that took the port of a window that quit learns nothing
 derived from the token:
 
@@ -101,7 +104,7 @@ an agent sends, with the commands those keys fire. What the person does in the w
 confined. `ui.inspect` reports the link as `agentLink`: `port`, `launchFlags` (a `--control` server
 runs instead), `error`, `mcpFlag` and `launcher` (the switch names WordCraft).
 
-A request may carry `"agentRoots": {"read": DIR, "write": DIR}` in its params; `wordcraft-cli mcp`
+A request may carry `"agentRoots": {"read": DIR, "write": DIR}` in its params; `alt-docs-cli mcp`
 adds the roots it was started with to every request (without the suite's `AI-MCP` flag; with it,
 none). The window takes it out and runs the request
 only while those are exactly the roots it confines agents to at that moment (resolved paths), and
@@ -114,7 +117,7 @@ If the accept thread cannot start, startup reports that the control server is of
 its newly written token file; it does not report a listening server.
 
 A client that encounters a write error or a lost reply must treat delivery as unknown once it
-has attempted to send. `wordcraft-cli mcp` does not replay mutations in this case, or image exports
+has attempted to send. `alt-docs-cli mcp` does not replay mutations in this case, or image exports
 with a string `path`; see [delivery failures](mcp.md#delivery-failures).
 
 A request that times out while still queued is cancelled and cannot run later. If execution

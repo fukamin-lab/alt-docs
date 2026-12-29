@@ -1,4 +1,7 @@
-# Local document recovery
+# Alt-Docs の文書復旧
+
+異常終了後に文書を復旧するときは、復旧した内容を別名で保存し、元ファイルと比較してください。
+
 
 Desktop WordCraft periodically keeps a local copy of unsaved work, including new drafts.
 File › Recover lists available copies. The page opens at startup when copies are found,
