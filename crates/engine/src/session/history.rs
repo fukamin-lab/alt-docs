@@ -30,6 +30,7 @@ impl Session {
         }
         self.typing_open = label == "Typing";
         self.history.push(Arc::new(Undo {
+            markdown: self.md_file.retained().map(Arc::from),
             label: label.to_string(),
             doc: self.doc.clone(),
             sel: self.sel.clone(),
@@ -88,6 +89,7 @@ impl Session {
             }
         }
         self.history.push(Arc::new(Undo {
+            markdown: self.md_file.retained().map(Arc::from),
             label: label.to_string(),
             doc,
             edit_before: Some(sel.clone()),
@@ -294,7 +296,10 @@ impl Session {
         }
         let Some(u) = self.history.pop().map(Arc::unwrap_or_clone) else { return false };
         let bounds = self.find.results_selection.clone();
+        let markdown = self.md_file.retained().map(Arc::from);
+        self.md_file.restore_source(u.markdown.as_deref().map(str::to_owned));
         let cur = Undo {
+            markdown,
             label: u.label.clone(),
             doc: std::mem::replace(&mut self.doc, u.doc),
             sel: std::mem::replace(&mut self.sel, u.sel),
@@ -331,7 +336,10 @@ impl Session {
         self.typing_open = false;
         let Some(u) = self.redo.pop().map(Arc::unwrap_or_clone) else { return false };
         let bounds = self.find.results_selection.clone();
+        let markdown = self.md_file.retained().map(Arc::from);
+        self.md_file.restore_source(u.markdown.as_deref().map(str::to_owned));
         let cur = Undo {
+            markdown,
             label: u.label.clone(),
             doc: std::mem::replace(&mut self.doc, u.doc),
             sel: std::mem::replace(&mut self.sel, u.sel),

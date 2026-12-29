@@ -219,6 +219,7 @@ pub struct StashedResults {
 
 #[derive(Clone)]
 pub(super) struct Undo {
+    pub(super) markdown: Option<std::sync::Arc<str>>,
     pub(super) label: String,
     pub(super) doc: Document,
     pub(super) sel: Selection,

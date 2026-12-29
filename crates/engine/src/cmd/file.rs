@@ -275,6 +275,8 @@ fn open(s: &mut Session, v: &Value) -> CmdResult {
     // A Markdown file's own text, for the view to show and Save to write back as it is.
     if super::md_source::is_markdown_file(std::path::Path::new(path)) {
         s.md_file = markdown_file_text(path, v);
+        s.md_file.checked = p::str(v, "data").is_none();
+        s.md_file.opened(s.rev());
     }
     // Like Word, a document opened with a password is saved with it again.
     if encrypted {
@@ -303,7 +305,7 @@ pub(crate) fn markdown_file_text(path: &str, v: &Value) -> super::md_source::Fil
             Err(_) => {
                 // Neither the path nor the I/O error text: both can carry a filename.
                 log::warn!("file.open: cannot read the head of the Markdown file");
-                super::md_source::FileText::default()
+                super::md_source::FileText::unreadable()
             }
         }
     }
@@ -432,9 +434,21 @@ fn save(s: &mut Session, v: &Value) -> CmdResult {
     // AutoSave (`ifUnchanged`) never writes over the document's own file once another program has
     // changed it since the document was read from it or last saved to it: that program's changes
     // would be lost without a word (#7069). Checked again just before the new bytes replace the
-    // file (`unchanged`); first here, so a changed file costs no serializing. A save the user asks
-    // for writes as before.
-    let own_conditional = p::bool(v, "ifUnchanged") == Some(true) && s.path.as_deref() == Some(path.as_path());
+    // file (`unchanged`). Disk-backed Markdown also checks explicit saves.
+    let same_path = s.path.as_deref() == Some(path.as_path());
+    let checked_md = same_path && s.md_file.checked;
+    let fresh_markdown = s.md_file.block_edit && super::md_source::is_markdown_file(&path);
+    if fresh_markdown && (same_path || path.exists()) {
+        return Err(CmdError::Failed("Markdown の競合を防ぐため、新しいファイル名で保存してください。".into()));
+    }
+    if checked_md && s.md_file.unavailable {
+        return Err(CmdError::Failed("Original Markdown unavailable. Save a separate copy.".into()));
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    if checked_md && !s.md_file.matches_disk(&path) {
+        return Err(CmdError::Failed("Markdown ファイルが変更または移動されました。別名で保存してください。".into()));
+    }
+    let own_conditional = (checked_md || p::bool(v, "ifUnchanged") == Some(true)) && same_path;
     let unchanged = if own_conditional { s.disk_stamp } else { None };
     let name = || path.file_name().map_or_else(|| path.to_string_lossy(), |n| n.to_string_lossy()).to_string();
     // Without a record of how the file looked (it was missing a moment when it was read, say),
@@ -513,6 +527,8 @@ fn save(s: &mut Session, v: &Value) -> CmdResult {
     let recovery_events_before = crate::io::recovery_record_events();
     #[cfg(not(target_arch = "wasm32"))]
     let written = match &exact {
+        Some(text) if fresh_markdown => crate::io::save_new_markdown(&path, text),
+        None if fresh_markdown => Err("Markdown 原文を確認できないため保存を中止しました。".into()),
         Some(text) => crate::io::save_text_path_checked_for_document(&path, text, unchanged, target),
         None if p::bool(v, "metricFontNotices") == Some(true) && path.to_string_lossy().to_ascii_lowercase().ends_with(".pdf") => {
             crate::io::save_pdf_with_font_notices(&path, doc, &opts, unchanged).map(|(stamp, notices)| {
@@ -565,6 +581,8 @@ fn save(s: &mut Session, v: &Value) -> CmdResult {
         s.relayout();
         // What the file holds now.
         s.md_file = super::md_source::FileText::saved(exact.filter(|_| super::md_source::is_markdown_file(&path)));
+        s.md_file.checked = super::md_source::is_markdown_file(&path);
+        s.md_file.block_edit = fresh_markdown;
     }
     result["rewritten"] = json!(rewritten);
     Ok(result)

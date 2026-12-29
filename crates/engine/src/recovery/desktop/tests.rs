@@ -48,6 +48,7 @@ fn snapshot(id: &str, text: &str) -> Snapshot {
         version: 1,
         info: RecoveryInfo { id: id.into(), name: "Synthetic draft".into(), saved_at: crate::cmd::now_iso() },
         generation: 0,
+        markdown: None,
         document: Document::from_text(text),
     }
 }
@@ -1482,4 +1483,28 @@ fn manifest_persistence_is_atomic_and_propagates_errors() {
         }
     }
     let _ = late_bytes;
+}
+
+#[test]
+fn stage2_markdown_restart() {
+    let profile = Temp::new();
+    let files = Temp::new();
+    let path = files.0.join("draft.md");
+    std::fs::write(&path, "# 題\r\n\r\n本文\r\n").unwrap();
+    let mut s = session(&profile.0);
+    s.run("file.open", &json!({"path":path})).unwrap();
+    s.run("view.markdownSource", &json!({})).unwrap();
+    let source = "# 題\r\n\r\n本文\r\n";
+    let index = crate::cmd::md_source::block_edit::inspect(&s.doc, source, s.rev()).unwrap();
+    crate::cmd::md_source::commit_block(&mut s, &index, 1, "本文", "変更🐾").unwrap();
+    save_now(&mut s);
+    drop(s);
+    let mut s = session(&profile.0);
+    let id = s.recovery_documents()[0].id.clone();
+    s.run("file.recover", &json!({"restore":id})).unwrap();
+    settle(&mut s);
+    let copy = files.0.join("copy.md");
+    s.run("file.saveAs", &json!({"path":copy})).unwrap();
+    assert_eq!(std::fs::read_to_string(copy).unwrap(), "# 題\r\n\r\n変更🐾\r\n");
+    assert_eq!(std::fs::read_to_string(path).unwrap(), source);
 }

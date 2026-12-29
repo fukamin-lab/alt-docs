@@ -138,6 +138,8 @@ impl Session {
             return;
         }
         self.dirty = true;
+        self.md_file.block_edit = snapshot.markdown.is_some();
+        self.md_file.restore_source(snapshot.markdown.filter(|t| t.len() <= crate::cmd::md_source::MAX_SOURCE_BYTES));
         self.recovery_slot.adopt(id, self.rev());
     }
     pub fn recovery_wait(&self) -> Option<std::time::Duration> {

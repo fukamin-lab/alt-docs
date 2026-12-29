@@ -1421,3 +1421,22 @@ pub fn save_path_checked(
 pub fn decode_text(b: &[u8]) -> String {
     wordcraft_formats::txt::decode(b)
 }
+
+/// Exclusive creation closes the gap between checking a name and publishing new Markdown.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn save_new_markdown(path: &std::path::Path, text: &str) -> Result<FileStamp, String> {
+    use std::io::Write;
+    let mut file = std::fs::File::create_new(path).map_err(|e| e.to_string())?;
+    file.write_all(text.as_bytes()).and_then(|()| file.sync_all()).map_err(|e| format!("Incomplete copy: {e}"))?;
+    file.metadata().map(|m| FileStamp::of(&m)).map_err(|e| e.to_string())
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+#[test]
+fn stage2_competing_creator_wins_without_overwrite() {
+    let path = std::env::temp_dir().join(format!("stage2-race-{}-{:?}.md", std::process::id(), std::thread::current().id()).replace(['(', ')'], ""));
+    assert!(!path.exists());
+    save_new_markdown(&path, "external").unwrap();
+    assert!(save_new_markdown(&path, "ours").is_err());
+    assert_eq!(std::fs::read_to_string(path).unwrap(), "external");
+}

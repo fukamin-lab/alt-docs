@@ -74,22 +74,51 @@ impl MdSource {
 #[derive(Clone, Default)]
 pub struct FileText {
     saved: Option<String>,
+    pub(crate) unavailable: bool,
+    pub(crate) checked: bool,
+    pub(crate) block_edit: bool,
     latest: Option<String>,
     cached_exact: RefCell<Option<(u64, Option<String>)>>,
 }
 
 impl FileText {
     /// A file's bytes as its text, if they can be written back as they are: valid UTF-8,
-    /// not empty, and no longer than the view takes.
+    /// including empty input, and no longer than the view takes.
     pub fn from_bytes(bytes: &[u8]) -> Self {
-        let keep = !bytes.is_empty() && bytes.len() <= MAX_SOURCE_BYTES;
+        let keep = bytes.len() <= MAX_SOURCE_BYTES;
         let saved = keep.then(|| std::str::from_utf8(bytes).ok()).flatten().map(str::to_string);
-        Self { saved, latest: None, cached_exact: RefCell::new(None) }
+        Self { unavailable: saved.is_none(), saved, ..Self::default() }
     }
 
     /// The text just written to the file, which is the file's own text now.
     pub fn saved(text: Option<String>) -> Self {
-        Self { saved: text, latest: None, cached_exact: RefCell::new(None) }
+        Self { saved: text, ..Self::default() }
+    }
+
+    pub(crate) fn unreadable() -> Self {
+        Self { unavailable: true, ..Self::default() }
+    }
+
+    pub(crate) fn retained(&self) -> Option<&str> {
+        self.latest.as_deref().or(self.saved.as_deref())
+    }
+
+    pub(crate) fn restore_source(&mut self, source: Option<String>) {
+        self.latest = source;
+        self.cached_exact.replace(None);
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn matches_disk(&self, path: &std::path::Path) -> bool {
+        self.saved.as_ref().is_none_or(|original| {
+            crate::io::read_file_head(&path.to_string_lossy(), (MAX_SOURCE_BYTES + 1) as u64).is_ok_and(|bytes| bytes == original.as_bytes())
+        })
+    }
+
+    pub(crate) fn opened(&mut self, rev: u64) {
+        if self.saved.as_deref() == Some("") {
+            self.cached_exact.replace(Some((rev, Some(String::new()))));
+        }
     }
 
     /// No text is kept.
@@ -105,6 +134,9 @@ fn exact_text(s: &Session) -> Option<String> {
     {
         return res.clone();
     }
+    if s.md_file.retained() == Some("") && s.doc.same_content(&Document::new()) {
+        return Some(String::new());
+    }
     let kept = [s.md_file.latest.as_deref(), s.md_file.saved.as_deref()];
     let res = kept.into_iter().flatten().find(|text| parse(&s.doc, text).is_ok_and(|d| d.same_content(&s.doc))).map(str::to_string);
     *s.md_file.cached_exact.borrow_mut() = Some((s.rev(), res.clone()));
@@ -119,6 +151,23 @@ pub(crate) fn text_to_save(s: &Session, path: &std::path::Path, markup: bool) ->
         return None;
     }
     exact_text(s)
+}
+
+/// Commit one validated block through the same history and recovery path as full text.
+pub fn commit_block(s: &mut Session, index: &blocks::Index, id: usize, original: &str, replacement: &str) -> Result<(), blocks::Refusal> {
+    let src = s.md_source.as_ref().ok_or(blocks::Refusal::Stale)?;
+    if src.is_pending() {
+        return Err(blocks::Refusal::Stale);
+    }
+    let next = block_edit::replace(&s.doc, &src.text, index, s.rev(), id, original, replacement)?;
+    let caret = index.regions()[id].bytes.start + replacement.len();
+    s.run(TEXT, &json!({"text": next, "caret": caret})).map_err(|_| blocks::Refusal::FullText)?;
+    apply(s);
+    s.md_file.block_edit = true;
+    if s.md_source.as_ref().is_none_or(MdSource::is_pending) {
+        return Err(blocks::Refusal::FullText);
+    }
+    Ok(())
 }
 
 /// Command specifications for Markdown Source view toggling and text inspection.
@@ -151,6 +200,8 @@ fn is_markdown_path(s: &Session) -> bool {
 fn can_toggle(s: &Session) -> Option<&'static str> {
     if s.md_source.is_some() {
         None
+    } else if s.md_file.unavailable {
+        Some("Markdown source unavailable: invalid UTF-8 or larger than 2 MiB. Save a separate copy.")
     } else if !is_markdown_path(s) {
         Some("only for Markdown (.md) files")
     } else if s.view.read_mode {
@@ -403,6 +454,9 @@ pub(crate) fn before_command(s: &mut Session, id: &str, mutates: bool) -> Result
         return Err(CmdError::Disabled(format!("{id}: {why}")));
     } else if !id.starts_with("caret.") && !id.starts_with("select.") && !id.starts_with("view.") {
         apply(s);
+        if s.md_source.as_ref().is_some_and(MdSource::is_pending) {
+            return Err(CmdError::Failed("Markdown edits could not be applied".into()));
+        }
     }
     Ok(())
 }
@@ -827,20 +881,104 @@ mod tests {
         save(&mut s);
         assert_eq!(std::fs::read_to_string(&path).unwrap(), OWN);
         s.run("edit.redo", &json!({})).unwrap();
-        assert_eq!(save(&mut s)["rewritten"], true, "the typed text was given up for the saved one");
+        assert_eq!(save(&mut s)["rewritten"], false);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), typed);
         assert!(std::fs::read_to_string(&path).unwrap().contains("Typed paragraph."));
         done(&path);
     }
 
-    /// Verifies files that cannot go back as they were are written out without rewriting warnings.
     #[test]
-    fn files_that_cannot_go_back_as_they_were_are_written_out_without_a_warning() {
-        let latin1 = b"Caf\xE9 au lait.\n".to_vec();
-        for (dir, bytes) in [("latin1", latin1), ("empty", Vec::new())] {
+    fn stage2_blocks_roundtrip() {
+        for bom in ["", "\u{feff}"] {
+            for (first, last) in [("\n", "\n"), ("\r\n", "\r\n"), ("\r\n", "\n")] {
+                for end in ["", last] {
+                    let prefix = format!("{bom}# 題{first}{first}");
+                    let tail = format!("{last}{last}| a | b |{last}|---|---|{last}| x | y |{last}{last}~~~{last}# code{last}~~~{end}");
+                    let original = format!("{prefix}原文🐾{tail}");
+                    let expected = format!("{prefix}変更済みです{tail}");
+                    let (mut s, path) = open_file("matrix", "test.markdown", original.as_bytes());
+                    save(&mut s);
+                    assert_eq!(std::fs::read(&path).unwrap(), original.as_bytes());
+                    s.run(TOGGLE, &json!({})).unwrap();
+                    let index = block_edit::inspect(&s.doc, &original, s.rev()).unwrap();
+                    commit_block(&mut s, &index, 1, "原文🐾", "変更済みです").unwrap();
+                    assert!(commit_block(&mut s, &index, 1, "原文🐾", "再試行").is_err());
+                    assert!(s.run("file.save", &json!({})).is_err());
+                    assert_eq!(std::fs::read(&path).unwrap(), original.as_bytes());
+                    let path = path.with_file_name("edited.md");
+                    s.run("file.saveAs", &json!({"path":path})).unwrap();
+                    assert_eq!(std::fs::read(&path).unwrap(), expected.as_bytes());
+                    let mut again = Session::new(Document::new());
+                    again.run("file.open", &json!({"path":path})).unwrap();
+                    assert_eq!(exact_text(&again).as_deref(), Some(expected.as_str()));
+                    s.run(TOGGLE, &json!({})).unwrap();
+                    for (cmd, want) in [("edit.undo", &original), ("edit.redo", &expected)] {
+                        s.run(cmd, &json!({})).unwrap();
+                        let history_path = path.with_file_name(format!("{cmd}.md"));
+                        s.run("file.saveAs", &json!({"path":history_path})).unwrap();
+                        assert_eq!(std::fs::read(&history_path).unwrap(), want.as_bytes());
+                    }
+                    done(&path);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn stage2_disk_bytes_missing_and_failed_copy() {
+        let (mut s, path) = open_file("disk-protection", "own.md", b"abc");
+        s.run(TOGGLE, &json!({})).unwrap();
+        set_text(&mut s, "draft");
+        let modified = std::fs::metadata(&path).unwrap().modified().unwrap();
+        std::fs::write(&path, "xyz").unwrap();
+        std::fs::File::options().write(true).open(&path).unwrap().set_modified(modified).unwrap();
+        assert_eq!(crate::io::file_stamp(&path), s.disk_stamp);
+        assert!(s.run("file.save", &json!({})).is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), b"xyz");
+        let moved = path.with_file_name("external.md");
+        std::fs::rename(&path, &moved).unwrap();
+        assert!(s.run("file.save", &json!({})).is_err());
+        assert!(!path.exists());
+        assert!(s.run("file.saveAs", &json!({"path":moved.join("invalid.md")})).is_err());
+        assert_eq!(s.md_source.as_ref().unwrap().text, "draft");
+        assert_eq!(std::fs::read(moved).unwrap(), b"xyz");
+        done(&path);
+    }
+
+    #[test]
+    fn stage2_limits_and_conflict() {
+        for n in [0, 1, MAX_SOURCE_BYTES - 1, MAX_SOURCE_BYTES, MAX_SOURCE_BYTES + 1] {
+            let f = FileText::from_bytes(&vec![b' '; n]);
+            assert_eq!(f.retained().map(str::len), (n <= MAX_SOURCE_BYTES).then_some(n));
+        }
+        let (mut s, path) = open_file("conflict", "own.md", b"abc");
+        s.run(TOGGLE, &json!({})).unwrap();
+        set_text(&mut s, "draft");
+        assert!(s.run(TEXT, &json!({"text":"x".repeat(MAX_SOURCE_BYTES+1)})).is_err());
+        std::fs::write(&path, "outside").unwrap();
+        assert!(s.run("file.save", &json!({})).is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), b"outside");
+        assert_eq!(s.md_source.as_ref().unwrap().text, "draft");
+        let alternate = path.with_file_name("backup.md");
+        s.run("file.saveAs", &json!({"path":alternate})).unwrap();
+        assert_eq!(std::fs::read(alternate).unwrap(), b"draft");
+        done(&path);
+    }
+
+    #[test]
+    fn invalid_utf8_is_protected_and_empty_files_remain_empty() {
+        for (dir, bytes) in [("latin1", b"Caf\xE9 au lait.\n".to_vec()), ("empty", Vec::new())] {
             let (mut s, path) = open_file(dir, "own.md", &bytes);
-            assert!(s.md_file.is_empty(), "{dir}");
-            s.run("text.insert", &json!({"text": "New "})).unwrap();
-            assert_eq!(save(&mut s)["rewritten"], false, "{dir}");
+            if bytes.is_empty() {
+                s.run(TOGGLE, &json!({})).unwrap();
+                assert_eq!(s.md_source.as_ref().unwrap().text, "");
+                save(&mut s);
+            } else {
+                assert!(s.run(TOGGLE, &json!({})).is_err());
+                s.run("text.insert", &json!({"text": "New "})).unwrap();
+                assert!(s.run("file.save", &json!({})).is_err());
+            }
+            assert_eq!(std::fs::read(&path).unwrap(), bytes);
             done(&path);
         }
         // A Word document saved as Markdown is a copy written out as always.

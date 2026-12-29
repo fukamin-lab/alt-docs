@@ -27,6 +27,8 @@ pub(crate) struct Snapshot {
     version: u32,
     pub info: RecoveryInfo,
     generation: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub markdown: Option<String>,
     pub document: Document,
 }
 /// A failed snapshot write. `permanent` failures come from the snapshot itself (its size, the
@@ -799,7 +801,7 @@ impl Store {
             // The copy was written and synchronized; one that does not decode back to the same
             // document fails the same way every time.
             let check = read_snapshot(&tmp).map_err(SaveError::permanent)?;
-            if check.document != s.document {
+            if check.document != s.document || check.markdown != s.markdown {
                 return Err(SaveError::permanent("recovery format did not preserve the full document"));
             }
             // A new generation is never written over the last valid file.
@@ -844,7 +846,7 @@ impl Store {
             }
         })?;
         match crate::io::open_bytes_with(&entry.manifest.name, &bytes, None) {
-            Ok((document, _)) => Ok(Snapshot { version: 1, info: entry.info, generation: 0, document }),
+            Ok((document, _)) => Ok(Snapshot { version: 1, info: entry.info, generation: 0, markdown: None, document }),
             Err(e) if crate::io::needs_password(&e) => Err(format!(
                 "Interrupted save backup for {} is password-protected; open {} directly to recover it.",
                 entry.manifest.destination.display(),
@@ -1234,6 +1236,7 @@ pub(crate) struct DocRecovery<'a> {
     /// Dirty and without a password: the document should have a current copy.
     pub wants_copy: bool,
     pub rev: u64,
+    pub markdown: Option<&'a str>,
     pub doc: &'a Document,
     pub path: Option<&'a Path>,
     pub slot: &'a mut Slot,
@@ -1488,7 +1491,10 @@ impl Recovery {
             };
             let name = d.path.and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "Untitled draft".into());
             let info = RecoveryInfo { id: id.clone(), name, saved_at: crate::cmd::now_iso() };
-            self.queue(Job::Save(Box::new(Snapshot { version: 1, info, generation: 0, document: d.doc.clone() }), d.id))?;
+            self.queue(Job::Save(
+                Box::new(Snapshot { version: 1, info, generation: 0, markdown: d.markdown.map(str::to_owned), document: d.doc.clone() }),
+                d.id,
+            ))?;
             d.slot.id = Some(id);
             d.slot.revision = Some(d.rev);
             d.slot.due = now + INTERVAL;
