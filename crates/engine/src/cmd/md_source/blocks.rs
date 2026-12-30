@@ -89,14 +89,14 @@ impl Index {
             opaque_tail |= s.trim_start().starts_with('<');
             open = fence(s);
             let kind = if opaque_tail || open.is_some() { Kind::Source } else { classify(s) };
-            if !separated && open.is_none() {
-                if let Some(last) = regions.last_mut() {
-                    if last.kind == Kind::Source || (!matches!(last.kind, Kind::Heading(_)) && !matches!(kind, Kind::Heading(_))) {
-                        last.kind = Kind::Source;
-                        last.bytes.end = end;
-                        continue;
-                    }
-                }
+            if !separated
+                && open.is_none()
+                && let Some(last) = regions.last_mut()
+                && (last.kind == Kind::Source || (!matches!(last.kind, Kind::Heading(_)) && !matches!(kind, Kind::Heading(_))))
+            {
+                last.kind = Kind::Source;
+                last.bytes.end = end;
+                continue;
             }
             separated = false;
             regions.push(Region { bytes: at..end, line, kind });

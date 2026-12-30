@@ -59,7 +59,7 @@ impl View {
             return false;
         }
         self.pending = true;
-        self.notice = format!("{action}を保留中です。反映または破棄した後、もう一度操作してください。");
+        self.notice = crate::i18n::fmt(tl!("{action} is on hold. Apply or discard your changes and try again."), &[("action", action)]);
         true
     }
 }
@@ -75,14 +75,14 @@ pub(crate) fn confirm_export(app: &mut WordApp, ui: &mut Ui) {
     }
     let answer = egui::Modal::new(egui::Id::unique("markdown-export-confirm")).show(ui.ctx(), |ui| {
         ui.set_max_width(450.);
-        ui.heading("Markdown のコピーを保存");
+        ui.heading(tl!("Save a Markdown copy"));
         ui.label(&reason);
-        ui.label("原本を残し、新しいファイルに書き出します。");
+        ui.label(tl!("The original will be kept. Export to a new file."));
         ui.label(params["path"].as_str().unwrap_or_default());
         ui.horizontal(|ui| {
-            if ui.button("中止").clicked() {
+            if ui.button(tl!("Cancel")).clicked() {
                 Some(false)
-            } else if ui.button("別名で書き出す").clicked() {
+            } else if ui.button(tl!("Export a copy")).clicked() {
                 Some(true)
             } else {
                 None
@@ -98,7 +98,7 @@ pub(crate) fn confirm_export(app: &mut WordApp, ui: &mut Ui) {
             match result {
                 Ok(_) => {
                     app.ui.backstage = false;
-                    app.status("Markdown のコピーを保存しました。");
+                    app.status(tl!("Saved a Markdown copy."));
                 }
                 Err(e) => app.status(e),
             }
@@ -125,12 +125,13 @@ pub(crate) fn formatted_bar(app: &mut WordApp, ui: &mut Ui) {
         return;
     }
     ui.horizontal(|ui| {
-        if ui.button("ブロックに戻る").clicked() && app.run("view.markdownSource", serde_json::json!({"value":true})).is_ok() {
+        if ui.button(tl!("Return to blocks")).clicked() && app.run("view.markdownSource", serde_json::json!({"value":true})).is_ok() {
             app.markdown_view.blocks = true;
             app.markdown_view.index = None;
             app.markdown_view.scroll = true;
         }
-        ui.label("書式を変更すると Markdown が再生成され、元の記法が変わることがあります。");
+        let hint = tl!("Formatting changes regenerate Markdown and may change the original syntax.");
+        ui.add(egui::Label::new(hint).selectable(false).sense(egui::Sense::hover()));
     });
 }
 
@@ -138,7 +139,7 @@ fn block_pane(app: &mut WordApp, ui: &mut Ui) -> bool {
     let view = &mut app.markdown_view;
     let mut formatted = false;
     ui.horizontal(|ui| {
-        if ui.selectable_label(view.blocks, "ブロック").clicked() && !view.blocks {
+        if ui.selectable_label(view.blocks, tl!("Blocks")).clicked() && !view.blocks {
             engine::apply(&mut app.session);
             if app.session.md_source.as_ref().is_some_and(|s| !s.is_pending()) {
                 view.blocks = true;
@@ -146,7 +147,7 @@ fn block_pane(app: &mut WordApp, ui: &mut Ui) -> bool {
                 view.scroll = true;
             }
         }
-        if ui.selectable_label(!view.blocks, "全文編集").clicked() && !view.hold("全文編集への切替") {
+        if ui.selectable_label(!view.blocks, tl!("Edit source")).clicked() && !view.hold(tl!("Switching to the source editor")) {
             if view.blocks {
                 view.reveal = app.session.md_source.as_ref().map(|s| s.caret);
             }
@@ -156,11 +157,12 @@ fn block_pane(app: &mut WordApp, ui: &mut Ui) -> bool {
                 src.place_caret = true;
             }
         }
-        if ui.button("書式表示").clicked() && !view.hold("書式表示への切替") {
+        if ui.button(tl!("Formatted view")).clicked() && !view.hold(tl!("Switching to formatted view")) {
             formatted = true;
         }
         ui.separator();
-        ui.weak(if view.blocks { "段落を選んで編集  ·  変更後は別名で保存" } else { "Markdown 原文" });
+        let hint = if view.blocks { tl!("Select a paragraph to edit  ·  Save changes as a copy") } else { tl!("Markdown source text") };
+        ui.add(egui::Label::new(egui::RichText::new(hint).weak()).selectable(false).sense(egui::Sense::hover()));
     });
     if formatted {
         let _ = app.run("view.markdownSource", serde_json::json!({"value":false}));
@@ -183,11 +185,11 @@ fn block_pane(app: &mut WordApp, ui: &mut Ui) -> bool {
         view.index = engine::block_edit::inspect(&app.session.doc, &src.text, rev).ok().map(|idx| (rev, idx));
     }
     let Some((_, index)) = &view.index else {
-        ui.label("ブロックを特定できません。全文編集を使用してください。");
+        ui.label(tl!("Cannot identify the block. Use the source editor."));
         return true;
     };
     if index.regions().is_empty() {
-        ui.label("空の文書です。全文編集から入力してください。");
+        ui.label(tl!("This document is empty. Type in the source editor."));
     }
     let mut apply = false;
     let mut discard = false;
@@ -218,13 +220,13 @@ fn block_pane(app: &mut WordApp, ui: &mut Ui) -> bool {
                             field.request_focus();
                         }
                         ui.horizontal(|ui| {
-                            apply = ui.button(if view.pending { "反映" } else { "確定" }).clicked();
-                            discard = ui.button(if view.pending { "破棄" } else { "取消" }).clicked();
-                            if view.pending && ui.button("操作中止").clicked() {
+                            apply = ui.button(if view.pending { tl!("Apply") } else { tl!("Confirm") }).clicked();
+                            discard = ui.button(if view.pending { tl!("Discard") } else { tl!("Cancel") }).clicked();
+                            if view.pending && ui.button(tl!("Cancel action")).clicked() {
                                 view.pending = false;
                                 view.notice.clear();
                             }
-                            ui.weak("Enter は変換・改行用です");
+                            ui.weak(tl!("Enter confirms conversion or inserts a line break"));
                         });
                         if !view.notice.is_empty() {
                             ui.label(&view.notice);
@@ -248,7 +250,7 @@ fn block_pane(app: &mut WordApp, ui: &mut Ui) -> bool {
                             }
                         }
                         if r.kind == Kind::Source {
-                            ui.weak("原文  ·  全文編集で変更");
+                            ui.weak(tl!("Source  ·  Change in the source editor"));
                         }
                     }
                     ui.add_space(10.);
@@ -272,7 +274,7 @@ fn block_pane(app: &mut WordApp, ui: &mut Ui) -> bool {
         if d.original == d.text || engine::commit_block(&mut app.session, index, d.row, &d.original, &d.text).is_ok() {
             discard = true;
         } else {
-            view.notice = "範囲を保護するため確定できません。元の内容を確認し、複数行の変更は全文編集で行ってください。".into();
+            view.notice = tl!("Cannot apply this edit safely. Check the source and use the source editor for multiline changes.").into();
         }
     }
     if discard {

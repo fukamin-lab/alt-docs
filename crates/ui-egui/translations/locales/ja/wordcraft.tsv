@@ -2878,3 +2878,450 @@ ribbonTab	Layout	ページ レイアウト
 	{panel} Panel	{panel} パネル
 	{set} (modified)	{set}（変更あり）
 	{set} Copy	{set} のコピー
+	{action} is on hold. Apply or discard your changes and try again.	{action}を保留中です。反映または破棄した後、もう一度操作してください。
+	Save a Markdown copy	Markdown のコピーを保存
+	The original will be kept. Export to a new file.	原本を残し、新しいファイルに書き出します。
+	Export a copy	別名で書き出す
+	Saved a Markdown copy.	Markdown のコピーを保存しました。
+	Return to blocks	ブロックに戻る
+	Formatting changes regenerate Markdown and may change the original syntax.	書式を変更すると Markdown が再生成され、元の記法が変わることがあります。
+	Blocks	ブロック
+	Edit source	全文編集
+	Switching to the source editor	全文編集への切替
+	Formatted view	書式表示
+	Switching to formatted view	書式表示への切替
+	Select a paragraph to edit  ·  Save changes as a copy	段落を選んで編集  ·  変更後は別名で保存
+	Markdown source text	Markdown 原文
+	Cannot identify the block. Use the source editor.	ブロックを特定できません。全文編集を使用してください。
+	This document is empty. Type in the source editor.	空の文書です。全文編集から入力してください。
+	Confirm	確定
+	Discard	破棄
+	Cancel action	操作中止
+	Enter confirms conversion or inserts a line break	Enter は変換・改行用です
+	Source  ·  Change in the source editor	原文  ·  全文編集で変更
+	Cannot apply this edit safely. Check the source and use the source editor for multiline changes.	範囲を保護するため確定できません。元の内容を確認し、複数行の変更は全文編集で行ってください。
+	Action	操作
+	Apply or discard the block you are editing.	編集中のブロックを反映または破棄してください。
+	Markdown source unavailable: invalid UTF-8 or larger than 2 MiB. Save a separate copy.	UTF-8 が無効か 2 MiB を超えているため Markdown 原文を表示できません。別名でコピーを保存してください。
+	No accessibility issues found.	アクセシビリティの問題は見つかりませんでした。
+	Describe what this object shows, for people who can't see it.	このオブジェクトを見られない人のために内容を説明してください。
+	Decorative objects only add visual interest: screen readers skip them.	装飾用のオブジェクトは読み上げの対象になりません。
+	Describe what this table shows, for people who can't see it.	この表を見られない人のために内容を説明してください。
+	Agents can't open or save files: there is no agent folder. Choose one below.	エージェント用フォルダーがありません。下で選択するとファイルを開いたり保存したりできます。
+	Agents can't open or save files: {error}	エージェントがファイルを開くか保存することができません：{error}
+	Only you can change these settings: a click or key an automation client sends doesn't count.	この設定は利用者本人のみ変更できます。自動操作によるクリックやキー入力は無効です。
+	Saved. Edits in the formatted view meant writing the Markdown out again, so its own layout wasn't kept.	保存しました。書式表示で編集したため Markdown を再生成し、元のレイアウトは保持されませんでした。
+	Removed {name} from the recent list	最近使った項目から {name} を削除しました
+	Removed {count} documents from the recent list	最近使った項目から文書を {count} 件削除しました
+	Click the empty text box the text should continue in (Esc cancels)	続きの文字列を表示する空のテキスト ボックスをクリックしてください（Esc で取り消し）
+	In Default apps, choose WordCraft for the document types you want it to open.	［既定のアプリ］で、開きたいファイルの種類に Alt-Docs を指定してください。
+	WordCraft is now the default app for Word documents.	Word 文書の既定のアプリを Alt-Docs に設定しました。
+	Couldn't make WordCraft the default: {error}	Alt-Docs を既定に設定できませんでした：{error}
+	No document is open. Create a document or open one first.	文書が開いていません。先に文書を作成するか開いてください。
+	Waiting for the save to finish…	保存の終了を待っています…
+	Couldn't save {name}, so it is still open and nothing was lost: {error}	{name} を保存できなかったため、内容を保持したまま開いています：{error}
+	Couldn't download {name}: {error}	{name} をダウンロードできませんでした：{error}
+	Saving {name} was cancelled, so it is still open and nothing was lost.	{name} の保存を取り消したため、内容を保持したまま開いています。
+	That format doesn't keep everything, so the document is still open. Save it as a Word document (.docx) to go on.	この形式ではすべての内容を保持できないため、文書を開いたままにしています。続行するには Word 文書（.docx）で保存してください。
+	Wait for the print job to finish submitting before closing.	印刷ジョブの送信が終わってから閉じてください。
+	AutoSave failed: {error}. Save the document to turn AutoSave back on.	自動保存に失敗しました：{error}。文書を保存すると自動保存が再開します。
+	Couldn't open {path}: {error}	{path} を開けませんでした：{error}
+	Could not save the preferences: {error}	設定を保存できませんでした：{error}
+	Open a file with WordCraft's own browser when the system file dialog doesn't appear.	システムのファイル選択画面が表示されない場合は Alt-Docs のファイル一覧から開きます。
+	Saves a .dotx template in your templates folder. It shows up in File › New under Personal.	テンプレート フォルダーに .dotx として保存します。［ファイル］→［新規］の［個人用］に表示されます。
+	Comments beside each page and tracked changes in PDFs, prints and images; a comment list at the end of web pages, Markdown and text.	PDF・印刷・画像には各ページの横にコメントと変更履歴を表示し、Web ページ・Markdown・テキストには末尾にコメント一覧を追加します。
+	Formatted	書式変更
+	Moved from	移動元
+	Moved to	移動先
+	Deleted	削除済み
+	Comment on: {text}	コメントの対象：{text}
+	Possible spelling mistake	スペルが間違っている可能性があります
+	(no suggestions)	（候補なし）
+	Synonyms	類義語
+	Equation options	数式のオプション
+	Table gridlines	表のグリッド線
+	Highlighter off: {error}	蛍光ペンをオフにしました：{error}
+	Current Document	現在の文書
+	{key}+Click to follow link	{key}＋クリックでリンクを開く
+	This link is not a valid web or email address	有効なウェブ アドレスまたはメール アドレスではありません
+	Only web (http, https) and email (mailto) links can be followed	開けるのはウェブ（http、https）とメール（mailto）のリンクのみです
+	Inserted	挿入済み
+	Comment edits paused. Reopen the comment with the draft.	コメント編集を一時停止しました。下書きのあるコメントを開き直してください。
+	{language} (dictionary unreadable)	{language}（辞書を読み込めません）
+	{language} (no dictionary)	{language}（辞書なし）
+	Shown in substitute fonts. Click for details.	代替フォントで表示しています。クリックして詳細を確認してください。
+	Not installed — shown as	未インストール — 代替フォント
+	AutoSave saves every change to the file (needs a saved document)	自動保存は変更のたびにファイルを保存します（保存済みの文書が必要です）
+	The spelling dictionary for {language} couldn't be read, so it isn't checked. File: {file}. Reason: {reason}	{language} の辞書を読み込めないためスペルチェックを行いません。ファイル：{file}。理由：{reason}
+	No spelling dictionary for {language} is installed, so it isn't checked. WordCraft looks for the Hunspell dictionary {name} in the WORDCRAFT_DICTIONARIES folder and in the usual system locations.	{language} の辞書がないためスペルチェックを行いません。WORDCRAFT_DICTIONARIES フォルダーとシステムの標準の場所から Hunspell 辞書 {name} を探します。
+	{chars} characters	{chars} 文字
+	{selected} of {chars} characters	全 {chars} 文字中 {selected} 文字
+	{chars} characters (no spaces)	{chars} 文字（スペースを除く）
+	{selected} of {chars} characters (no spaces)	全 {chars} 文字中 {selected} 文字（スペースを除く）
+	Check box	チェック ボックス
+	Choose item	項目を選択
+	Radio choice	ラジオ ボタン
+	Choose date	日付を選択
+	Crop on the page works on unturned pictures: set Rotation to 0° first, or use the crop boxes	ページ上でトリミングするには回転を 0° に戻してください。トリミング欄での指定もできます
+	Use a key combination with Ctrl, Alt or a function key.	Ctrl、Alt またはファンクション キーを使ってください。
+	Bullet character	行頭文字
+	Symbol…	記号…
+	“{text}” ({row}, {series}) isn't a number.	「{text}」（{row}、{series}）は数値ではありません。
+	Category {n}	分類 {n}
+	Series {n}	系列 {n}
+	Default format saved.	既定の書式を保存しました。
+	Default (field language)	既定（フィールドの言語）
+	Field code:	フィールド コード：
+	Scale	倍率
+	Relative to original picture size	元の画像サイズに対する比率
+	Original size	元のサイズ
+	{width} × {height} pixels	{width} × {height} ピクセル
+	One label per recipient	宛先ごとにラベル 1 枚
+	The number must be between 1 and {max}.	1 ～ {max} の数値を入力してください。
+	The number must be a divisor of {max}.	{max} の約数を入力してください。
+	Table size	表のサイズ
+	AutoFit behavior	自動調整の動作
+	Initial column width:	初期の列幅：
+	AutoFit to contents	文字列に合わせる
+	AutoFit to window	ウィンドウ幅に合わせる
+	Separate text at	文字列の区切り
+	Add line numbering	行番号を追加
+	From text:	本文からの距離：
+	Count by:	増分：
+	Numbering:	番号の付け方：
+	Automatically hyphenate document	文書を自動的にハイフネーションする
+	Hyphenate words in CAPS	大文字の単語も分綴する
+	Hyphenation zone:	ハイフネーションの範囲：
+	Limit consecutive hyphens to:	連続するハイフンの上限：
+	No limit	制限なし
+	Manual hyphenation is complete.	手動ハイフネーションが終了しました。
+	Hyphenate at:	分綴位置：
+	Yes	はい
+	No	いいえ
+	Mark the whole document as:	文書全体の言語：
+	Mark selected text as:	選択した文字列の言語：
+	Detect language automatically	言語を自動的に検出する
+	Apply to the whole document	文書全体に適用
+	{language} is now the document's default language.	文書の既定の言語が {language} になりました。
+	Click level to modify:	変更するレベルをクリック：
+	Enter formatting for number:	番号書式の入力：
+	Number style for this level:	このレベルの番号の種類：
+	Include level number from:	含めるレベル番号：
+	Restart list after:	番号を振り直す基準レベル：
+	(no style)	（スタイルなし）
+	Link level to style:	レベルと関連付けるスタイル：
+	Legal style numbering	法令形式の番号
+	Number alignment:	番号の配置：
+	Aligned at:	位置：
+	Text indent at:	文字のインデント位置：
+	Tab character	タブ文字
+	Nothing	なし
+	Follow number with:	番号に続く文字：
+	Add tab stop at:	タブ位置の追加：
+	Between	間隔
+	New Label	新しいラベル
+	Caption Numbering	図表番号の書式
+	Add the chapter number	章番号を含める
+	Chapters begin at:	章の開始スタイル：
+	Separator:	区切り文字：
+	Example: {sample}	例：{sample}
+	{n} entries marked.	{n} 件の項目を登録しました。
+	Entry marked.	項目を登録しました。
+	Edit Source	資料文献の編集
+	Table of Contents Options	目次オプション
+	Collect entries from:	目次の作成元：
+	Heading styles (levels 1–{n})	見出しスタイル（レベル 1 ～ {n}）
+	Other styles and their TOC level:	その他のスタイルと目次レベル：
+	Outline levels	アウトライン レベル
+	TC entry fields	目次登録フィールド
+	Table of Contents Styles	目次のスタイル
+	Styles:	スタイル：
+	Combine Documents	文書の組み合わせ
+	<< Less	<< 簡易表示
+	Comparison settings	比較の設定
+	Formatting, case changes, white space and tables are compared; the other settings are kept for later.	書式、大文字と小文字、空白、表を比較します。その他の設定は今後のために保持します。
+	Show changes at:	変更の表示単位：
+	Word level	単語単位
+	Character level	文字単位
+	Show changes in:	変更の表示先：
+	Compared: {changes} changes	比較結果：変更 {changes} 件
+	{status} (not compared: {items})	{status}（比較対象外：{items}）
+	AutoFormat As You Type	入力オートフォーマット
+	Math AutoCorrect	数式オートコレクト
+	With:	修正後の文字列：
+	Correct TWo INitial CApitals	単語の先頭の大文字 2 文字を修正する
+	Capitalize first letter of sentences	文の先頭を大文字にする
+	Exceptions…	例外…
+	Capitalize first letter of table cells	表のセルの先頭を大文字にする
+	Capitalize names of days	曜日名の先頭を大文字にする
+	Correct accidental usage of cAPS LOCK key	Caps Lock の入力ミスを修正する
+	Replace text as you type	入力中に自動修正する
+	Replace:	修正文字列：
+	Automatically add words to list (First Letter)	一覧に単語を自動追加（先頭文字）
+	Automatically add words to list (INitial CAps)	一覧に単語を自動追加（先頭の大文字）
+	Don't capitalize after:	次の文字列の後は大文字にしない：
+	Replace as you type	入力中に置換する
+	Smart quotes instead of straight quotes	直線の引用符を左右の引用符に置換
+	Fractions (1/2) as fraction characters (½)	分数（1/2）を分数字形（½）に置換
+	Ordinals (1st) as superscript	序数（1st）を上付き文字にする
+	*Bold* and _italic_ as real formatting	*太字* と _斜体_ を実際の書式にする
+	Hyphens (--) as dashes (—)	ハイフン（--）をダッシュ（—）に置換
+	Internet addresses as links	インターネット アドレスをリンクにする
+	Add a period with double-space	スペース 2 回でピリオドを追加
+	Apply as you type	入力時に適用する
+	Automatic bulleted lists	箇条書きを自動設定
+	Automatic numbered lists	段落番号を自動設定
+	Border lines	罫線
+	Built-in Heading styles	組み込みの見出しスタイル
+	Automatically as you type	入力時に自動で行う処理
+	Set left- and first-indent with tabs and backspaces	Tab と Backspace で左インデントと最初の行のインデントを設定
+	In equations, typing a name after a backslash replaces it with its symbol.	数式でバックスラッシュの後に名前を入力すると記号に置き換わります。
+	Show {row}	{row} を表示
+	(Custom)	（ユーザー設定）
+	Remove every custom tab and group and show all tabs again?	追加したタブとグループをすべて削除し、すべてのタブを再表示しますか？
+	Put the default commands back on the Quick Access Toolbar?	クイック アクセス ツール バーを既定のコマンドに戻しますか？
+	Typing	入力
+	Template	テンプレート
+	{count} items highlighted	{count} 件を強調表示しました
+	Type a page number, or +2 / -1.	ページ番号または +2 / -1 を入力してください。
+	Asian text font:	日本語用のフォント：
+	Latin text font:	英数字用のフォント：
+	Hidden text is not shown unless you display it.	隠し文字は表示を有効にした場合のみ表示されます。
+	Property names are 1–{max} characters.	プロパティ名は 1 ～ {max} 文字です。
+	Property values are at most {max} bytes.	プロパティ値の上限は {max} バイトです。
+	Only text properties can be changed.	変更できるのは文字列のプロパティのみです。
+	Select a property to change.	変更するプロパティを選択してください。
+	Custom Properties	ユーザー設定のプロパティ
+	This document has no custom properties.	この文書にはユーザー設定のプロパティがありません。
+	Value:	値：
+	Text properties only: Word's number, date and yes-no types aren't offered.	文字列のみ対応しています。Word の数値、日付、はい・いいえの型は選択できません。
+	<<Selection in document>>	<<文書の選択範囲>>
+	That place is no longer in the document.	その場所は文書内にありません。
+	Stop recording first	先に記録を停止してください
+	Type the recipients, or load them from a file.	宛先を入力するかファイルから読み込んでください。
+	Show only records that will be merged	差し込み対象のレコードのみ表示
+	Find in list:	一覧内を検索：
+	Matches: {count}	一致：{count} 件
+	Remove field	フィールドを削除
+	Recipients	宛先
+	Field name	フィールド名
+	{field}, record {n}	{field}、レコード {n}
+	Remove recipient	宛先を削除
+	New Entry	新しい項目
+	Add Field	フィールドの追加
+	Filter and Sort	フィルターと並べ替え
+	{count} of {total} recipients will be merged.	全 {total} 件の宛先のうち {count} 件を差し込みます。
+	Recipient List	宛先リスト
+	Fields:	フィールド：
+	Choose the sheet that holds the recipients.	宛先を含むシートを選択してください。
+	First row of data contains column headers	データの先頭行を列見出しとして使用する
+	Enter a number.	数値を入力してください。
+	Equals:	一致する値：
+	Then insert:	一致する場合に挿入：
+	Otherwise insert:	一致しない場合に挿入：
+	The recipient-list field that fills each part of an address block and greeting line.	住所ブロックとあいさつ文の各部分に使用する宛先リストのフィールドです。
+	Address part	住所の構成要素
+	Address parts	住所の構成要素
+	(not matched)	（対応なし）
+	These merge fields aren't in the recipient list:	次の差し込みフィールドが宛先リストにありません：
+	Paste as:	貼り付ける形式：
+	Result	結果
+	That password isn't right. Check it (passwords are case-sensitive) and try again.	パスワードが違います。大文字と小文字を確認してもう一度入力してください。
+	The password is removed. Save the document to keep the change.	パスワードを削除しました。変更を保持するには文書を保存してください。
+	The document will be saved with a password. Save it to protect it.	パスワードを設定しました。文書を保存すると保護されます。
+	Discard the recovery copy of {name}?	{name} の回復用コピーを破棄しますか？
+	Discard recovery copy	回復用コピーを破棄
+	This cannot be undone. Your original file stays unchanged.	この操作は元に戻せません。元のファイルは変更されません。
+	Radio choices will become locked labels in the Word copy.	Word 形式のコピーではラジオ ボタンの選択肢が編集できないラベルに変わります。
+	Export radio choices	ラジオ ボタンの選択肢を出力
+	Save as ODT to keep the radio groups editable.	ラジオ ボタンを編集できる状態で保持するには ODT 形式で保存してください。
+	Export copy	コピーをエクスポート
+	Reclaim temporary save backups?	保存時の一時バックアップを整理しますか？
+	{count} previous versions kept beside your documents will be deleted permanently. The saved documents themselves are not touched.	文書と同じ場所にある以前のバージョン {count} 件を完全に削除します。保存済みの文書自体は変更しません。
+	Reclaim	整理する
+	This object holds {name}.	このオブジェクトには {name} が含まれています。
+	Embedded file	埋め込みファイル
+	Opening embedded files isn't available on this system yet. You can save a copy.	このシステムではまだ埋め込みファイルを開けません。コピーを保存できます。
+	This kind of file can only be saved, not opened from the document.	この種類のファイルは文書から直接開けません。保存のみ可能です。
+	Open With shows your system's list of apps to choose from. Save As saves a copy.	［プログラムから開く］でアプリを選択できます。［名前を付けて保存］ではコピーを保存します。
+	Open With…	プログラムから開く…
+	Use this formatting as the default for:	この書式を既定にする対象：
+	This document only?	この文書のみ
+	All documents based on the Normal template?	標準テンプレートを使用したすべての文書
+	New documents will use WordCraft's built-in formatting. Your saved defaults can't be recovered. Reset?	新規文書では Alt-Docs の組み込み書式を使用します。保存した既定値は復元できません。リセットしますか？
+	Document name	文書名
+	Field codes	フィールド コード
+	Field Code	フィールド コード
+	Put the caret in a table first.	先に表内にカーソルを置いてください。
+	First line:	最初の行：
+	New documents based on this template	このテンプレートに基づく新しい文書
+	As Recommended	推奨順
+	Alphabetical	名前順
+	Sort order:	並べ替え順：
+	Show in the Styles gallery	スタイル ギャラリーに表示する
+	Hide from style lists	スタイル一覧に表示しない
+	Table styles are edited from Table Design.	表のスタイルは［テーブル デザイン］から編集します。
+	Built-in styles can't be deleted.	組み込みスタイルは削除できません。
+	Character style	文字スタイル
+	Linked style (paragraph and character)	リンク スタイル（段落と文字）
+	Paragraph style	段落スタイル
+	Built-in style	組み込みスタイル
+	Font: {font}	フォント：{font}
+	Color: {color}	色：{color}
+	Space before: {pt} pt	段落前：{pt} pt
+	Space after: {pt} pt	段落後：{pt} pt
+	Based on: {style}	基準：{style}
+	{name} (embedded)	{name}（埋め込み）
+	A file dialog is already open.	ファイル選択画面はすでに開いています。
+	Added 1 font	フォントを 1 件追加しました
+	Added {n} fonts	フォントを {n} 件追加しました
+	{names} and {n} more	{names} ほか {n} 件
+	{added}; {count} couldn't be read: {names}	{added}。{count} 件を読み込めませんでした：{names}
+	{added}; {n} skipped (limit {max})	{added}。{n} 件をスキップしました（上限 {max} 件）
+	The document changed while the file dialog was open.	ファイル選択画面を開いている間に文書が変更されました。
+	No new sources in that file	このファイルに新しい資料文献はありません
+	Imported 1 source	資料文献を 1 件取り込みました
+	Imported {n} sources	資料文献を {n} 件取り込みました
+	That is an open document. Choose another name for the embedded file.	この文書は開いています。埋め込みファイルには別の名前を指定してください。
+	Saved {path}	{path} を保存しました
+	Exported {path}	{path} にエクスポートしました
+	The document changed. Choose Export again to confirm the current document.	文書が変更されました。もう一度［エクスポート］を選んで現在の文書を確認してください。
+	Word template	Word テンプレート
+	An export is still in progress. Try again when it finishes.	エクスポート中です。処理が終わってから再試行してください。
+	The selection changed before the embedded file could be saved. Select the object and try again.	埋め込みファイルを保存する前に選択範囲が変わりました。オブジェクトを選択して再試行してください。
+	Downloading {name}	{name} をダウンロード中
+	All system fonts are already available.	システムのすべてのフォントが利用可能です。
+	Check your browser for the font download page.	ブラウザーでフォントのダウンロード ページを確認してください。
+	Or install it for every app: select the font files, right-click and choose Install, then restart WordCraft.	すべてのアプリで使うには、フォント ファイルを選び、右クリックして［インストール］を選択し、Alt-Docs を再起動します。
+	Or install it for every app: double-click each font file and choose Install in Font Book, then restart WordCraft.	すべてのアプリで使うには、各フォント ファイルをダブルクリックし、Font Book で［インストール］を選択して Alt-Docs を再起動します。
+	Or install it for every app: copy the font files to the .local/share/fonts folder in your home folder, then restart WordCraft.	すべてのアプリで使うには、ホーム フォルダーの .local/share/fonts にフォント ファイルをコピーし、Alt-Docs を再起動します。
+	Text in a missing font is shown in another font, so it may not look as it was written. The downloads are free of charge.	不足しているフォントを別のフォントで表示しているため、元の文書と見た目が異なる場合があります。ダウンロードは無料です。
+	Shown as {fonts} · {publisher}	代替フォント：{fonts} · 提供元：{publisher}
+	Its licence limits who may use it: read the terms first.	利用者に制限があります。先にライセンス条件を確認してください。
+	Fonts come with licence terms. Read the publisher's terms on the download page: following them is up to you.	フォントには利用条件があります。ダウンロード ページで提供元の条件を確認し、条件に従ってご利用ください。
+	Then add it to WordCraft	次に Alt-Docs に追加します
+	Download the font. If it comes as a .zip file, unpack it.	フォントをダウンロードします。.zip ファイルの場合は展開します。
+	Pick the font files:	フォント ファイルを選択：
+	No fill	塗りつぶしなし
+	Solid fill	塗りつぶし（単色）
+	Gradient fill	塗りつぶし（グラデーション）
+	Layout & Properties	レイアウトとプロパティ
+	No line	線なし
+	Solid line	実線
+	Dash type	破線の種類
+	Cap type	線の先端
+	Text direction	文字列の方向
+	Gradient stops	グラデーションの分岐点
+	Stop color	分岐点の色
+	Lasso selection	なげなわ選択
+	Stroke {n} of {total}	全 {total} 画中 {n} 画目
+	Rewind	巻き戻し
+	Forward	早送り
+	Highlighter off	蛍光ペンをオフ
+	Old menu keys: Alt, {keys}. Keep typing, or press Esc to cancel.	従来のメニュー キー：Alt、{keys}。入力を続けるか Esc で取り消してください。
+	Old menu keys	従来のメニュー キー
+	Couldn't get the list of languages: {error}	言語一覧を取得できませんでした：{error}
+	Couldn't install: {error}	インストールできませんでした：{error}
+	Only you can turn on downloading: click the button yourself. Agents can install once it is on.	ダウンロードを有効にできるのは利用者本人だけです。ボタンを直接クリックしてください。有効化するとエージェントもインストールできます。
+	Couldn't turn on downloading: {error}	ダウンロードを有効にできませんでした：{error}
+	Couldn't remove: {error}	削除できませんでした：{error}
+	{language} proofing isn't installed.	{language} の校正機能はインストールされていません。
+	Install ({size})	インストール（{size}）
+	Installing… {percent}%	インストール中… {percent}%
+	Install	インストール
+	Getting the list of languages…	言語一覧を取得中…
+	Licence: {licence}. Source: {source}	ライセンス：{licence}。提供元：{source}
+	Installing turns on downloading of fonts and Language packs from GitHub.	インストールすると GitHub からのフォントと言語パックのダウンロードが有効になります。
+	Language packs come from a test source: {source}	言語パックの取得元はテスト用です：{source}
+	Your own dictionary	ユーザー辞書
+	System dictionary	システム辞書
+	Not available yet	現在は利用できません
+	Grammar built in	文章校正を内蔵
+	Language packs aren't available in the browser.	ブラウザーでは言語パックを使用できません。
+	Its dictionary couldn't be read: {reason}	辞書を読み込めませんでした：{reason}
+	Install spelling ({size})	スペルチェックのインストール（{size}）
+	Set as default	既定に設定
+	Downloading is off. Clicking Add a language… or Install turns it on: WordCraft then downloads language packs and fonts from GitHub.	ダウンロードは無効です。［言語の追加…］または［インストール］をクリックすると有効になり、GitHub から言語パックやフォントを取得します。
+	Add a language	言語の追加
+	No languages to show yet.	表示する言語がありません。
+	No language matches your search.	該当する言語がありません。
+	Languages	言語
+	This document has content Markdown can't hold. Changing the text here removes it; one Undo afterwards brings it back.	この文書には Markdown で保持できない内容があります。ここで文字を変更すると失われますが、直後に一度元に戻せば復元できます。
+	Markdown Source takes up to 2 MB of text	Markdown 原文の上限は 2 MB です
+	Turning object	オブジェクトを回転中
+	Not linked: click a text box	リンクされていません。テキスト ボックスをクリックしてください
+	Picked objects	選択したオブジェクト
+	Connection sites	接続点
+	Opening embedded files isn't available on this system yet. Save a copy instead.	このシステムではまだ埋め込みファイルを開けません。コピーを保存してください。
+	Couldn't make a copy to open: {error}	開くためのコピーを作成できませんでした：{error}
+	Choose an app to open the file with.	ファイルを開くアプリを選んでください。
+	Couldn't show the app chooser ({error}). Use Save As instead.	アプリの選択画面を表示できませんでした（{error}）。［名前を付けて保存］を使用してください。
+	The text at the insertion point is marked Do not check spelling or grammar.	カーソル位置の文字列はスペルチェックと文章校正の対象外です。
+	{language}: WordCraft doesn't check spelling or grammar in this language yet.	{language}：この言語のスペルチェックと文章校正にはまだ対応していません。
+	Linux display server	Linux ディスプレイ サーバー
+	Display server:	ディスプレイ サーバー：
+	On X11, the touchpad follows the mouse wheel speed.	X11 ではマウス ホイールと同じ速度でタッチパッドをスクロールします。
+	Every command is available to scripts and AI agents: run `wordcraft-cli mcp` for an MCP server, or start the app with `--control <port>` for the JSON control channel.	スクリプトや AI エージェントからコマンドを使用できます。MCP サーバーは alt-docs-cli mcp、JSON 制御用の起動オプションは --control <port> です。
+	{language}: {file} (unreadable: {reason})	{language}：{file}（読み込み不可：{reason}）
+	Opens Settings › Default apps, where you choose WordCraft for .docx and the other document types.	［設定］→［既定のアプリ］で .docx などの既定のアプリに Alt-Docs を指定できます。
+	Opens .docx, .doc, .rtf and .odt files and Word templates with WordCraft from now on.	今後は .docx、.doc、.rtf、.odt と Word テンプレートを Alt-Docs で開きます。
+	To open Word documents with WordCraft by default: select one in Finder, choose File › Get Info, pick WordCraft under Open with, then click Change All.	Finder で Word 文書を選び、［ファイル］→［情報を見る］の［このアプリケーションで開く］で Alt-Docs を選択し、［すべてを変更］をクリックしてください。
+	Reopen this comment to recover its draft.	下書きを復元するには、このコメントを再度開いてください。
+	Go to	移動
+	This comment is resolved. Reopen it to save the draft.	解決済みのコメントです。下書きを保存するには再度開いてください。
+	Write a reply	返信を書く
+	The comment was removed. Its draft could not be saved.	コメントが削除されたため下書きを保存できませんでした。
+	Characters	文字数
+	Character	文字
+	Not {name}	{name} 以外
+	{n} pt and above	{n} pt 以上
+	{n} characters	{n} 文字
+	{n} lines	{n} 行
+	Contextual	文脈依存
+	Historical	歴史的
+	Discretionary	任意
+	At least {n}	最小値 {n}
+	Exactly {n}	固定値 {n}
+	Page {page}	ページ {page}
+	Create an interactive outline of your document.\n\nIt's a great way to keep track of where you are or quickly move your content around.\n\nTo get started, go to the Home tab and apply Heading styles to the headings in your document.	文書のアウトラインを作成できます。\n\n現在の位置を確認したり、内容をすばやく移動したりできます。\n\n［ホーム］タブで文書の見出しに見出しスタイルを適用してください。
+	(picture or object)	（画像またはオブジェクト）
+	Update to Match Selection	選択箇所に合わせて更新
+	The picture on the clipboard couldn't be read: {error}	クリップボードの画像を読み込めませんでした：{error}
+	Sheet {page} of {pages}	全 {pages} 枚中 {page} 枚目
+	{count} of {total} pages will print	全 {total} ページのうち {count} ページを印刷します
+	Choose a paper size from the selected printer.	選択したプリンターの用紙サイズを指定してください。
+	Cancellation could not be confirmed here. The printer driver may still be processing the job. If it appears in the system's print queue, cancel it there.	取り消しを確認できませんでした。プリンター ドライバーが処理中の可能性があります。印刷キューに表示されている場合はそこで取り消してください。
+	Could not open printer properties: {error}	プリンターのプロパティを開けませんでした：{error}
+	Print failed: {error}	印刷に失敗しました：{error}
+	The document or selection changed. Check again to continue.	文書または選択範囲が変わりました。続行するにはもう一度確認してください。
+	The spelling and grammar check is complete.	スペルチェックと文章校正が終了しました。
+	Add to AutoCorrect	オートコレクトに追加
+	Change to:	変更後：
+	Paused	一時停止中
+	Finished	終了
+	Stopped	停止
+	Settings…	設定…
+	Select text, then tick who can still edit it.	文字列を選択し、引き続き編集を許可するユーザーにチェックを付けてください。
+	Everyone	全員
+	The password is optional; without it anyone can stop the protection.	パスワードは任意です。設定しない場合は誰でも保護を解除できます。
+	Checked styles are allowed:	チェックしたスタイルを許可する：
+	The passwords don't match.	パスワードが一致しません。
+	Confirm password:	パスワードの確認：
+	Editing in this document is restricted.	この文書は編集が制限されています。
+	Find Next Editable Region	次の編集可能な領域を検索
+	Stop Protection	保護の中止
+	Type the password to stop the protection.	保護を解除するにはパスワードを入力してください。
+	This password type isn't supported.	この種類のパスワードには対応していません。
+	Change to Level {n}	レベル {n} に変更
+	AutoSave only keeps .docx, .odt and .rtf files; {name} can't keep all formatting. Save as .docx to turn on AutoSave.	自動保存は .docx、.odt、.rtf に対応しています。{name} ではすべての書式を保持できません。自動保存を有効にするには .docx で保存してください。
+	Save the document to turn on AutoSave (a file you have only opened isn't rewritten until you save it)	自動保存を有効にするには文書を保存してください（開いただけのファイルは保存するまで書き換えません）
+	Updates are off in this window: WordCraft was started with another program's AppImage settings. Start WordCraft from its own menu entry to update it.	別のプログラムの AppImage 設定で起動したため、このウィンドウでは更新できません。更新するには Alt-Docs のメニュー項目から起動してください。
+	Update check is not supported in the web browser.	ブラウザーでは更新の確認に対応していません。
+	A window for “{name}” could not be opened, so that document has no window.	「{name}」のウィンドウを開けなかったため、この文書にはウィンドウがありません。
+	No Reflection	反射なし
+	No Transform	変形なし
+	Zotero: done	Zotero：処理済み
+	Zotero: cancelled	Zotero：キャンセルしました
+@plural	{n} missing font can be downloaded|{n} missing fonts can be downloaded	不足しているフォント {n} 件をダウンロードできます
+@plural	{n} font not installed|{n} fonts not installed	未インストールのフォント {n} 件
+@plural	…and {n} more|…and {n} more	ほか {n} 件

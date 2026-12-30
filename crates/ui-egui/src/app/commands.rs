@@ -56,9 +56,9 @@ impl WordApp {
                     | "view.outline"
                     | "view.readMode"
             ))
-            && self.markdown_view.hold("操作")
+            && self.markdown_view.hold(tl!("Action"))
         {
-            return Err("編集中のブロックを反映または破棄してください。".into());
+            return Err(tl!("Apply or discard the block you are editing.").into());
         }
         if matches!(id, "file.save" | "file.saveAs")
             && !self.browser_saves()
