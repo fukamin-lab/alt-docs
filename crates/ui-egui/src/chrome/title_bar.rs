@@ -47,9 +47,12 @@ pub(crate) fn show(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut WordApp) {
     };
     // The controls at the end give way in a narrow window (#5886): the step that fits the room the leading controls
     // left in the last pass.
-    let step = app.chrome.title_fit.step();
+    let narrow = ui.max_rect().width() < 720.0;
+    let step = app.chrome.title_fit.step().max(usize::from(narrow));
     // The bar runs the leading closure and then the trailing one, never one inside the other
     // (`TitleBar::show_titled`), so each borrow below succeeds.
+    let center = ui.max_rect().center().x;
+    const SEARCH_WIDTH: f32 = 192.0;
     let app = RefCell::new(app);
     let (lead, trail) = (std::cell::Cell::new(None), std::cell::Cell::new(None));
     // The bar always names the document, under the OS's own title bar too (prod `chrome.rs:425-471`).
@@ -58,7 +61,14 @@ pub(crate) fn show(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut WordApp) {
         title,
         |ui, _| {
             if let Ok(mut a) = app.try_borrow_mut() {
-                lead.set(leading(&mut a, ui));
+                let start = if narrow { Some(autosave(&mut a, ui)) } else { leading(&mut a, ui) };
+                let available = ui.available_rect_before_wrap();
+                let x = (center - SEARCH_WIDTH / 2.0).max(available.left());
+                let rect = egui::Rect::from_min_size(egui::pos2(x, available.center().y - 12.0), egui::vec2(SEARCH_WIDTH, 24.0));
+                ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+                    super::search::show(&mut a, ui, false);
+                });
+                lead.set(start);
             }
         },
         |ui, _| {
@@ -271,11 +281,11 @@ fn discord_icon_look(tokens: &Tokens) -> VariantLook {
 const DISCORD_PILL: CustomVariant = CustomVariant::new::<ButtonStyleKey>("wordcraft.discord-pill", discord_pill_look);
 const DISCORD_ICON: CustomVariant = CustomVariant::new::<IconButtonStyleKey>("wordcraft.discord-icon", discord_icon_look);
 
-/// Search, the community button and the account, at the end of the bar; returns the rect they took. In a narrow
-/// window they give way by `step` (#5886, as the old bar's fit): at 1 the Discord button drops its label, at 2 the
-/// search shows its magnifier alone as well.
+/// The community button and the account sit at the end of the bar. In a narrow
+/// window the Discord button drops its label while the
+/// search stays visible in the centre of the bar.
 fn trailing(app: &mut WordApp, ui: &mut Ui, step: usize) -> Option<egui::Rect> {
-    let mut rects = vec![super::search::show(app, ui, step >= 2)];
+    let mut rects = Vec::new();
     if app.ui.show_discord {
         let tip = TooltipSpec::new(tl!("Join the ArtCraft community on Discord").to_string());
         let clicked = if step >= 1 {
